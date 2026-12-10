@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | فاحص البلاستيك</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #e8f5e9 0%, #f4fbf5 100%);
+      color: #132a17;
+      padding-bottom: 40px;
+    }
+    .navbar {
+      background: linear-gradient(135deg, #0b2e13, #1b5e20);
+      color: #fff; padding: 14px 20px; display: flex; justify-content: space-between;
+      align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .btn-home {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1.5px solid rgba(255,255,255,0.4);
+      padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px;
+    }
+    .brand { font-size: 20px; font-weight: 900; }
+    .container { max-width: 720px; margin: 22px auto; padding: 0 16px; }
+    .guide-card, .selector-card {
+      background: #ffffff; border: 2px solid #a5d6a7; border-radius: 22px;
+      padding: 22px; margin-bottom: 22px; box-shadow: 0 8px 24px rgba(27, 94, 32, 0.08);
+    }
+    .guide-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .triangle-icon {
+      width: 52px; height: 52px; background: #e8f5e9; border: 2px dashed #2e7d32;
+      border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 28px;
+    }
+    .guide-header h2 { font-size: 19px; font-weight: 900; color: #1b5e20; }
+    .guide-steps { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; }
+    .guide-steps li { background: #f4fbf5; padding: 9px 13px; border-radius: 10px; border-right: 4px solid #43a047; }
+    .selector-title { text-align: center; font-size: 21px; font-weight: 900; color: #1b5e20; margin-bottom: 6px; }
+    .selector-sub { text-align: center; font-size: 13.5px; color: #4a634e; margin-bottom: 18px; }
+    .numbers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+    .num-link {
+      display: block; text-decoration: none; color: #132a17;
+      background: #f4fbf5; border: 2px solid #b9dfb9; border-radius: 18px;
+      padding: 16px 10px; text-align: center; transition: all 0.2s ease;
+    }
+    .num-link:hover {
+      background: linear-gradient(135deg, #1b5e20, #388e3c);
+      color: #fff; border-color: #1b5e20; transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(27,94,32,0.22);
+    }
+    .num-link .sym { font-size: 22px; display: block; margin-bottom: 3px; }
+    .num-link .digit { font-size: 26px; font-weight: 900; display: block; line-height: 1.1; }
+    .num-link .code { font-size: 12px; font-weight: 800; opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
+    <span class="brand">♻️ فاحص البلاستيك</span>
+    <span style="width:70px;"></span>
+  </nav>
+
+  <div class="container">
+    <div class="guide-card">
+      <div class="guide-header">
+        <div class="triangle-icon">♻️</div>
+        <div>
+          <h2>كيف تجد رقم البلاستيك على العبوة؟</h2>
+          <span style="font-size: 13px; color: #4a634e; font-weight: 700;">اتبع هذه الخطوات البسيطة لفحص أي زجاجة أو علبة:</span>
+        </div>
+      </div>
+      <ul class="guide-steps">
+        <li><b>1. اقلب العبوة وانظر إلى القاع (الأسفل):</b> ستجد رمزاً بارزاً على شكل مثلث مكون من 3 أسهم متلاحقة ♻️.</li>
+        <li><b>2. اقرأ الرقم الموجود داخل المثلث:</b> يكون رقماً من <b>1 إلى 7</b> وتحته حروف إنجليزية صغيرة.</li>
+        <li><b>3. إذا لم تجده في القاع:</b> افحص جانب العبوة بالقرب من الحافة السفلية أو داخل الغطاء.</li>
+      </ul>
+    </div>
+
+    <div class="selector-card">
+      <h2 class="selector-title">اختر رقم العبوة البلاستيكية</h2>
+      <p class="selector-sub">اضغط على الرقم للدخول إلى صفحته الخاصة وقراءة التقرير التفصيلي الكامل:</p>
+
+      <div class="numbers-grid">
+        <a href="plastic-1.html" class="num-link"><span class="sym">♻️</span><span class="digit">1</span><span class="code">PET / PETE</span></a>
+        <a href="plastic-2.html" class="num-link"><span class="sym">♻️</span><span class="digit">2</span><span class="code">HDPE</span></a>
+        <a href="plastic-3.html" class="num-link"><span class="sym">♻️</span><span class="digit">3</span><span class="code">PVC</span></a>
+        <a href="plastic-4.html" class="num-link"><span class="sym">♻️</span><span class="digit">4</span><span class="code">LDPE</span></a>
+        <a href="plastic-5.html" class="num-link"><span class="sym">♻️</span><span class="digit">5</span><span class="code">PP</span></a>
+        <a href="plastic-6.html" class="num-link"><span class="sym">♻️</span><span class="digit">6</span><span class="code">PS</span></a>
+        <a href="plastic-7.html" class="num-link"><span class="sym">♻️</span><span class="digit">7</span><span class="code">OTHER</span></a>
+      </div>
+    </div>
+  </div>
+<script src="eco-tracker.js"></script>
+
+</body>
+</html>

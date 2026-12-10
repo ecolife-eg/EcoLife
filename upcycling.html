@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | ورشة التدوير الإبداعي</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(180deg, #e8f5e9 0%, #f4fbf5 100%); color: #132a17; padding-bottom: 60px; }
+
+    .navbar { background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
+    .btn-back { background: #2e7d32; color: #fff; border: 1.5px solid #81c784; padding: 7px 15px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px; transition: 0.2s; }
+    .btn-back:hover { background: #388e3c; }
+    .title-top { font-size: 19px; font-weight: 900; }
+
+    .container { max-width: 1050px; margin: 22px auto; padding: 0 16px; }
+
+    .step-box { background: #ffffff; border: 2px solid #c8e6c9; border-radius: 22px; padding: 20px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.04); }
+    .step-title { font-size: 16.5px; font-weight: 900; color: #1b5e20; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+    /* شبكة الـ 5 أعمدة للأزرار كما في التصميم الأصلي */
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 9px; }
+    .opt-btn { background: #f8fcf8; border: 1.5px solid #c8e6c9; color: #132a17; padding: 10px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: 0.2s; text-align: center; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .opt-btn:hover { background: #e8f5e9; border-color: #2e7d32; transform: translateY(-2px); }
+    .opt-btn.selected { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #ffffff; border-color: #0b2e13; box-shadow: 0 5px 14px rgba(27,94,32,0.28); }
+
+    .btn-generate { width: 100%; background: linear-gradient(135deg, #2e7d32, #43a047); color: #fff; border: none; padding: 15px; border-radius: 16px; font-size: 16.5px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(46,125,50,0.28); margin-bottom: 18px; transition: 0.2s; }
+    .btn-generate:hover { transform: translateY(-2px); background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+
+    /* شريط العنوان الأخضر للمشروع */
+    .result-banner { display: none; background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; padding: 14px 20px; border-radius: 16px; text-align: center; font-size: 16px; font-weight: 900; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+
+    /* بطاقة المشروع التفصيلية الواقعية */
+    .project-card { display: none; background: #ffffff; border: 2.5px solid #2e7d32; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.08); animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .proj-header { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-weight: 900; font-size: 15.5px; }
+    .time-pill { background: rgba(255,255,255,0.2); border: 1px solid #a5d6a7; padding: 3px 12px; border-radius: 12px; font-size: 12px; }
+
+    .proj-body { padding: 20px; }
+    .sec-box { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 16px; padding: 15px 18px; margin-bottom: 14px; }
+    .sec-title { font-size: 15px; font-weight: 900; color: #1b5e20; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .sec-list { padding-right: 20px; font-size: 14px; font-weight: 700; line-height: 1.9; color: #132a17; }
+
+    .phase-title { font-size: 14px; font-weight: 900; color: #0b2e13; margin: 10px 0 4px; }
+    .safety-box { background: #fff8e1; border: 1.5px solid #ffb300; color: #5d4037; padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 800; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="btn-back">⬅️ الرئيسية</a>
+    <div class="title-top">🛠️ ورشة التدوير الإبداعي</div>
+    <span style="width:65px;"></span>
+  </nav>
+
+  <div class="container">
+    <!-- الخطوة 1: أشهر 30 مخلفاً -->
+    <div class="step-box">
+      <div class="step-title">♻️ الخطوة 1: اختر المخلف القابل للتدوير (أشهر 30 مخلفاً)</div>
+      <div class="options-grid" id="wasteGrid"></div>
+    </div>
+
+    <!-- الخطوة 2: أشهر 30 مجالاً -->
+    <div class="step-box">
+      <div class="step-title">🎯 الخطوة 2: اختر المجال المطلوب للتدوير (أشهر 30 مجالاً)</div>
+      <div class="options-grid" id="domainGrid"></div>
+    </div>
+
+    <button type="button" class="btn-generate" onclick="generateRealisticProject()">✨ اعرض طريقة الصنع خطوة بخطوة للمبتدئين</button>
+
+    <div class="result-banner" id="resultBanner"></div>
+
+    <div class="project-card" id="projectCard">
+      <div class="proj-header">
+        <span id="projHeaderTitle"></span>
+        <span class="time-pill" id="projTimePill">⏱️ 20 دقيقة | شرح عملي واقعي</span>
+      </div>
+      <div class="proj-body">
+        <div class="sec-box">
+          <div class="sec-title">🧰 الأدوات والخامات المطلوبة بالعدد الدقيق:</div>
+          <ul class="sec-list" id="projToolsList"></ul>
+        </div>
+
+        <div class="sec-box">
+          <div class="sec-title">📋 خطوات الصنع الواقعية والمفهومة خطوة بخطوة:</div>
+          <div id="projStepsContainer"></div>
+        </div>
+
+        <div class="sec-box" style="background:#e8f5e9; border-color:#81c784;">
+          <div class="sec-title">🌍 الفائدة البيئية والعملية للمشروع:</div>
+          <p id="projBenefitText" style="font-size:14px; font-weight:800; color:#1b5e20; line-height:1.8;"></p>
+        </div>
+
+        <div class="safety-box" id="projSafetyText"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // أشهر 30 مخلفاً منزلياً مع تصنيفها الفيزيائي الدقيق لضمان واقعية الخامات والخطوات
+    const wasteItems = [
+      { id: "pet", co2: 0.1850, label: "🧴 زجاجات بلاستيك (PET)", type: "plastic_bottle", countDesc: "3 إلى 4 زجاجات بلاستيك شفافة (PET) نظيفة وجافة" },
+      { id: "jars", co2: 0.2100, label: "🫙 برطمانات زجاجية", type: "glass", countDesc: "2 إلى 3 برطمانات زجاجية نظيفة ومنزوعة الملصقات" },
+      { id: "cans", co2: 0.4200, label: "🥫 علب صفيح ومعدن", type: "metal", countDesc: "3 علب صفيح معدنية مغسولة بحواف ناعمة" },
+      { id: "boxes", co2: 0.1550, label: "📦 كراتين شحن ورقية", type: "cardboard", countDesc: "2 إلى 3 علب كرتون مقوى متينة وجافة" },
+      { id: "peels", co2: 0.1150, label: "🍌 قشور الموز والبيض", type: "organic", countDesc: "قشور 4 موزات + قشور 6 بيضات مغسولة ومجففة" },
+      { id: "tires", co2: 0.4800, label: "🛞 إطارات سيارات قديمة", type: "heavy", countDesc: "إطار سيارة مستعمل نظيف ومغسول جيداً" },
+      { id: "clothes", co2: 0.2600, label: "👕 ملابس وقمصان قديمة", type: "fabric", countDesc: "قطعتان من الملابس القطنية القديمة النظيفة" },
+      { id: "wood", co2: 0.2400, label: "🪵 خشب باليتات وصناديق", type: "wood", countDesc: "3 ألواح خشبية نظيفة ومصنفرة من صناديق الفاكهة" },
+      { id: "coffee", co2: 0.1050, label: "☕ تفل القهوة والشاي", type: "organic", countDesc: "كوب واحد من تفل القهوة الجاف أو أوراق الشاي" },
+      { id: "cups", co2: 0.1400, label: "🥤 أكواب بلاستيك وورق", type: "plastic_cup", countDesc: "6 إلى 8 أكواب بلاستيكية أو ورقية نظيفة" },
+      { id: "newspapers", co2: 0.1300, label: "📰 جرائد ومجلات قديمة", type: "paper", countDesc: "15 إلى 20 صفحة من الجرائد أو المجلات الورقية" },
+      { id: "jerrycans", co2: 0.2500, label: "🧴 جراكن منظفات كبيرة", type: "thick_plastic", countDesc: "جركن بلاستيك سميك (HDPE) سعة 3 إلى 4 لتر مغسول جيداً" },
+      { id: "cds", co2: 0.1750, label: "💿 أقراص مدمجة (CD) تالفة", type: "disc", countDesc: "6 إلى 10 أقراص مدمجة قديمة غير صالحة للاستخدام" },
+      { id: "spoons", co2: 0.1500, label: "🥄 ملاعق وشوك بلاستيك", type: "utensils", countDesc: "20 إلى 30 ملعقة بلاستيكية نظيفة" },
+      { id: "socks", co2: 0.2200, label: "🧦 جوارب فردية قديمة", type: "fabric", countDesc: "3 إلى 4 جوارب قطنية نظيفة" },
+      { id: "cartons", co2: 0.1650, label: "🧃 علب عصير وحليب كرتون", type: "tetrapak", countDesc: "4 علب كرتون عصير أو حليب مبطنة ومغسولة" },
+      { id: "oil_bottles", co2: 0.1950, label: "🍾 زجاجات زيت وخل", type: "plastic_bottle", countDesc: "3 زجاجات زيت بلاستيكية مغسولة بالماء الدافئ والصابون" },
+      { id: "yarn", co2: 0.2000, label: "🧶 بقايا خيوط وصوف", type: "fabric", countDesc: "لفات صغيرة من الخيوط القطنية أو الصوف الملون" },
+      { id: "toothbrushes", co2: 0.1350, label: "🪥 فرش أسنان قديمة", type: "utensils", countDesc: "4 إلى 5 فرش أسنان قديمة معقمة بالماء الساخن" },
+      { id: "egg_trays", co2: 0.1250, label: "🥚 أطباق كرتون البيض", type: "cardboard", countDesc: "طبقان من كرتون البيض النظيف والجاف" },
+      { id: "wires", co2: 0.3800, label: "🔌 بطاريات وأسلاك تالفة", type: "ewaste", countDesc: "مجموعة أسلاك شواحن تالفة (تُفصل عن البطاريات تماماً)" },
+      { id: "bulbs", co2: 0.1900, label: "💡 لمبات زجاجية محترقة", type: "glass", countDesc: "3 لمبات زجاجية قديمة" },
+      { id: "ceramic", co2: 0.2800, label: "🏺 بقايا سيراميك وبلاط", type: "heavy", countDesc: "قطع سيراميك أو أطباق مكسورة بألوان متنوعة" },
+      { id: "leaves", co2: 0.1100, label: "🍂 أوراق شجر جافة", type: "organic", countDesc: "كيس متوسط من أوراق الأشجار الجافة النظيفة" },
+      { id: "bread", co2: 0.1450, label: "🥖 بقايا خبز جاف", type: "organic", countDesc: "3 إلى 4 أرغفة من الخبز الجاف الخالي من العفن" },
+      { id: "caps", co2: 0.1700, label: "🔵 أغطية زجاجات ملونة", type: "caps", countDesc: "30 إلى 50 غطاء زجاجة بلاستيك بألوان مختلفة" },
+      { id: "bags", co2: 0.2700, label: "👜 حقائب قماشية قديمة", type: "fabric", countDesc: "حقيبة قماشية أو جينز قديم متين" },
+      { id: "sticks", co2: 0.1600, label: "🍦 أعواد آيس كريم خشبية", type: "wood", countDesc: "30 إلى 40 عود آيس كريم خشبي نظيف" },
+      { id: "barrels", co2: 0.4500, label: "🛢️ براميل بلاستيك أو صاج", type: "heavy", countDesc: "برميل متوسط نظيف وخالٍ من أي مواد كيميائية" },
+      { id: "phones", co2: 0.3600, label: "📱 هواتف وشواحن قديمة", type: "ewaste", countDesc: "أغطية هواتف قديمة أو علب هواتف كرتونية متينة" }
+    ];
+
+
+    // أشهر 30 مجالاً للتدوير الإبداعي
+    const domainItems = [
+      { id: "pots", label: "🌱 أصص زراعة ذكية", cat: "garden" },
+      { id: "drip", label: "💧 نظام ري بالتنقيط الذاتي", cat: "garden" },
+      { id: "compost", label: "🍂 سماد عضوي (كمبوست)", cat: "compost" },
+      { id: "decor", label: "🏡 ديكور منزلي ومزهريات", cat: "decor" },
+      { id: "lamps", label: "💡 وحدات إضاءة وأباجورات", cat: "decor" },
+      { id: "desk", label: "✏️ منظمات مكتب وأقلام", cat: "organizer" },
+      { id: "toys", label: "🧸 ألعاب تعليمية للأطفال", cat: "kids" },
+      { id: "birds", label: "🐦 مغذيات وبيوت للطيور", cat: "garden" },
+      { id: "furniture", label: "🪑 أثاث ومقاعد صديقة للبيئة", cat: "decor" },
+      { id: "kitchen", label: "🍳 منظمات مطبخ وتوابل", cat: "organizer" },
+      { id: "tote", label: "🛍️ حقائب تسوق مستدامة", cat: "bag" },
+      { id: "mosaic", label: "🎨 لوحات فنية وفسيفساء", cat: "art" },
+      { id: "cleaners", label: "🧽 أدوات تنظيف منزلية", cat: "utility" },
+      { id: "gifts", label: "🎁 علب هدايا وتغليف بيئي", cat: "organizer" },
+      { id: "vertical", label: "🌿 حديقة عمودية معلقة", cat: "garden" },
+      { id: "candles", label: "🕯️ شموع معطرة وفواحات", cat: "decor" },
+      { id: "stands", label: "📱 حوامل كتب وحوامل أجهزة", cat: "organizer" },
+      { id: "greenhouse", label: "🌡️ صوبة زراعية مصغرة للشتلات", cat: "garden" },
+      { id: "traps", label: "🐝 مصائد حشرات طبيعية للنبات", cat: "garden" },
+      { id: "pets", label: "🐾 ألعاب وأسرّة للحيوانات الأليفة", cat: "utility" },
+      { id: "clocks", label: "🕰️ ساعات حائط يدوية الصنع", cat: "art" },
+      { id: "dispensers", label: "🧴 موزعات صابون ومنظفات", cat: "utility" },
+      { id: "school", label: "🎒 حقائب ظهر ومقالم مدرسية", cat: "bag" },
+      { id: "mirrors", label: "🪞 مرايا بإطارات مزخرفة", cat: "art" },
+      { id: "laundry", label: "🧺 سلال تخزين وغسيل", cat: "organizer" },
+      { id: "jewelry", label: "💍 منظمات إكسسوارات ومجوهرات", cat: "organizer" },
+      { id: "coasters", label: "☕ قواعد أكواب وأطباق ساخنة", cat: "utility" },
+      { id: "bookmarks", label: "🔖 فواصل كتب وهدايا تذكارية", cat: "art" },
+      { id: "feeders", label: "🐕 أوعية طعام وشراب للحيوانات", cat: "utility" },
+      { id: "sound", label: "🔊 مكبر صوت طبيعي للهاتف", cat: "utility" }
+    ];
+    let selectedWasteId = "";
+    let selectedDomainId = "";
+
+    function renderGrids() {
+      const wGrid = document.getElementById("wasteGrid");
+      wGrid.innerHTML = wasteItems.map(item => `
+        <button type="button" class="opt-btn ${item.id === selectedWasteId ? 'selected' : ''}" onclick="selectWaste('${item.id}')">
+          ${item.label}
+        </button>
+      `).join("");
+
+      const dGrid = document.getElementById("domainGrid");
+      dGrid.innerHTML = domainItems.map(item => `
+        <button type="button" class="opt-btn ${item.id === selectedDomainId ? 'selected' : ''}" onclick="selectDomain('${item.id}')">
+          ${item.label}
+        </button>
+      `).join("");
+    }
+
+    function selectWaste(id) {
+      selectedWasteId = id;
+      renderGrids();
+    }
+
+    function selectDomain(id) {
+      selectedDomainId = id;
+      renderGrids();
+    }
+
+    function generateRealisticProject() {
+      const waste = wasteItems.find(w => w.id === selectedWasteId);
+      const domain = domainItems.find(d => d.id === selectedDomainId);
+      if (!waste || !domain) return;
+
+      const cleanWasteName = waste.label.replace(/^[^\s]+\s/, "");
+      const cleanDomainName = domain.label.replace(/^[^\s]+\s/, "");
+
+      const banner = document.getElementById("resultBanner");
+      banner.style.display = "block";
+      banner.textContent = `✨ شرح عملي واقعي خطوة بخطوة لتحويل (${waste.label}) إلى (${domain.label})`;
+
+      document.getElementById("projHeaderTitle").textContent = `المشروع العملي: صناعة ${cleanDomainName} باستخدام ${cleanWasteName}`;
+
+      let tools = [waste.countDesc];
+      let stepsHTML = "";
+      let benefit = "";
+      let safety = "⚠️ تنبيه أمان: يُرجى الحذر واستخدام قفازات حماية أو الاستعانة بشخص بالغ عند القص أو استخدام الأدوات الحادة.";
+
+      // بناء خطوات واقعية ومفهومة حسب نوع المخلف الفيزيائي والمجال المختار
+      if (waste.type === "organic") {
+        tools.push("وعاء خلط بلاستيكي أو برطمان محكم الإغلاق", "لتر ماء نظيف + ملعقة صغيرة قرفة مطحونة (لمنع العفن)", "مصفاة أو شاش قطني ناعم");
+        stepsHTML = `
+          <div class="phase-title">🟢 المرحلة الأولى: التجهيز والتجفيف</div>
+          <ul class="sec-list">
+            <li>اجمع <b>${waste.countDesc}</b> وتأكد من خلوها تماماً من أي زيوت مطبوخة أو أملاح زائدة.</li>
+            <li>قطّع المخلفات العضوية إلى أجزاء صغيرة (بحجم 1 سم) لتسريع تحللها واستخلاص العناصر الغذائية منها.</li>
+          </ul>
+          <div class="phase-title">🟡 المرحلة الثانية: التحضير أو التخمير المنزلي</div>
+          <ul class="sec-list">
+            <li>ضع القطع في الوعاء وأضف إليها لتر الماء النظيف، واتركها منقوعة في مكان مظلل لمدة 48 ساعة (أو اخلطها مع تربة الأصص للتحويل إلى كمبوست غني).</li>
+            <li>إذا كنت تجهز سماداً سائلاً، صفِّ المنقوع جيداً بالشاش القطني للحصول على محلول مغذٍ صافٍ.</li>
+          </ul>
+          <div class="phase-title">🔵 المرحلة الثالثة: الاستخدام العملي في (${cleanDomainName})</div>
+          <ul class="sec-list">
+            <li>خفف المحلول الناتج بالماء بنسبة (1 : 3) واسقِ به جذور النباتات مرة كل أسبوعين لزيادة التزهير والنمو.</li>
+          </ul>
+        `;
+        benefit = "يحوّل مخلفات المطبخ العضوية إلى سماد طبيعي مجاني يغنيك عن الأسمدة الكيميائية ويمنع انبعاث غاز الميثان.";
+        safety = "⚠️ تنبيه صحي: تجنب إضافة بقايا اللحوم أو الألبان أو الزيوت في السماد المنزلي لتفادي الحشرات والروائح.";
+      } else if (waste.type === "ewaste") {
+        tools.push("شريط عازل للكهرباء ومقص أسلاك معزول", "علبة تخزين بلاستيكية محكمة");
+        stepsHTML = `
+          <div class="phase-title">🟢 المرحلة الأولى: الفصل الآمن للمكونات</div>
+          <ul class="sec-list">
+            <li>افصل أي بطاريات تالفة تماماً وضعها في علبة معزولة بعيداً عن الحرارة والرطوبة لتسليمها لنقاط تجميع النفايات الإلكترونية.</li>
+            <li>استخدم فقط الأجزاء الخارجية الآمنة مثل <b>${waste.countDesc}</b> بعد التأكد من فصلها تماماً عن أي مصدر تيار كهربائي.</li>
+          </ul>
+          <div class="phase-title">🟡 المرحلة الثانية: التنظيف وإعادة التوظيف في (${cleanDomainName})</div>
+          <ul class="sec-list">
+            <li>نظّف الأجزاء الخارجية بقطعة قماش جافة، واستغل هيكلها المتين أو الأسلاك النحاسية المغلفة في تثبيت وتنظيم الأغراض في مجال (${cleanDomainName}).</li>
+          </ul>
+        `;
+        benefit = "يمنع تسرب المعادن الثقيلة السامة (كالرصاص والليثيوم) إلى التربة والمياه الجوفية.";
+        safety = "⚠️ تنبيه أمان صارم: يُمنع تماماً فتح البطاريات أو حرق الأسلاك؛ أعد تدوير الأغطية والهياكل الخارجية فقط.";
+      } else if (waste.type === "fabric") {
+        tools.push("مقص قماش حاد + مسطرة قياس", "إبرة وخيط متين أو مسدس شمع مخصص للأقمشة");
+        stepsHTML = `
+          <div class="phase-title">🟢 المرحلة الأولى: الغسل والقياس</div>
+          <ul class="sec-list">
+            <li>اغسل <b>${waste.countDesc}</b> جيداً وجففها تماماً، ثم افردها على سطح مستوٍ وحدد المقاسات المطلوبة لصنع (${cleanDomainName}).</li>
+          </ul>
+          <div class="phase-title">🟡 المرحلة الثانية: القص والتجميع</div>
+          <ul class="sec-list">
+            <li>قص الأجزاء المحددة بدقة، ثم اثنِ الحواف بمقدار 1 سم للداخل وخِطها يدوياً أو ثبّتها بلاصق الأقمشة لمنع تنسيل الخيوط.</li>
+            <li>اربط القطع معاً لتشكيل الهيكل النهائي المناسب لـ (${cleanDomainName}).</li>
+          </ul>
+          <div class="phase-title">🔵 المرحلة الثالثة: اللمسة النهائية</div>
+          <ul class="sec-list">
+            <li>أضف أزراراً قديمة أو شرائط ملونة لتزيين القطعة، واختبر متانتها قبل الاستخدام اليومي.</li>
+          </ul>
+        `;
+        benefit = "إعادة تدوير الأقمشة والملابس يوفر آلاف اللترات من المياه التي تُستهلك في زراعة وتصنيع القطن الجديد.";
+      } else {
+        // للبلاستيك، الزجاج، الكرتون، المعدن، الخشب، والأغطية
+        tools.push(
+          "مسطرة قياس 30 سم + قلم تحديد (ماركر)",
+          "مقص حاد أو كاتر (مشرط) + صنفرة ناعمة لتنعيم الحواف",
+          "مسدس شمع ساخن أو غراء قوي مقاوم للماء + خامات تزيين (خيط خيش أو ألوان)"
+        );
+
+        let prepExtra = "";
+        if (waste.type === "plastic_bottle" || waste.type === "plastic_cup" || waste.type === "thick_plastic") {
+          prepExtra = "مرر الحواف المقصوصة على قطعة قماش فوق مكواة دافئة لمدة ثانيتين لتصبح ناعمة ومستديرة تماماً ولا تجرح اليدين.";
+        } else if (waste.type === "metal") {
+          prepExtra = "صنفر الحافة الداخلية للعلب المعدنية جيداً بالمبرد أو الصنفرة الخشنة لإزالة أي نتوءات حادة.";
+        } else if (waste.type === "glass") {
+          prepExtra = "انقع البرطمانات في ماء دافئ وصابون 15 دقيقة لإزالة الملصقات الورقية والصمغ تماماً.";
+        } else {
+          prepExtra = "امسح السطح بقطعة قماش جافة وتأكد من متانة الخامة وخلوها من الرطوبة.";
+        }
+
+        let domainAction = "";
+        if (domain.cat === "garden") {
+          domainAction = `
+            <li>اصنع 4 ثقوب تصريف صغيرة في القاعدة السفلية (أو في الغطاء إذا كان المشروع نظام ري بالتنقيط) للتحكم في خروج الماء الزائد.</li>
+            <li>ضع طبقة حصى صغيرة في القاع ثم املأها بالتربة الزراعية واغرس الشتلة في مجال (${cleanDomainName}).</li>
+          `;
+        } else if (domain.cat === "organizer") {
+          domainAction = `
+            <li>قص القطع بأطوال متدرجة ومناسبة لحجم الأغراض التي ستنظمها في (${cleanDomainName}).</li>
+            <li>ثبّت القطع جنباً إلى جنب على قاعدة متينة باستخدام الشمع الساخن، أو ركّب الجزء العلوي كغطاء محكم للعبوات.</li>
+          `;
+        } else {
+          domainAction = `
+            <li>جمّع الأجزاء المقصوصة ورتبها بالشكل الهندسي المناسب لمشروع (${cleanDomainName}) وثبّتها باللاصق القوي.</li>
+            <li>اترك اللاصق يجف تماماً لمدة 15 دقيقة قبل وضع أي أغراض أو تشغيل المشروع.</li>
+          `;
+        }
+
+        stepsHTML = `
+          <div class="phase-title">🟢 المرحلة الأولى: التجهيز والتنظيف</div>
+          <ul class="sec-list">
+            <li>جهّز <b>${waste.countDesc}</b>؛ اغسلها جيداً بالماء والصابون وجففها تماماً من الداخل والخارج.</li>
+          </ul>
+          <div class="phase-title">🟡 المرحلة الثانية: القياس والقص وتنعيم الحواف</div>
+          <ul class="sec-list">
+            <li>حدد بالمسطرة والقلم خطوط القص المطلوبة بدقة، ثم اقصصها بهدوء.</li>
+            <li>${prepExtra}</li>
+          </ul>
+          <div class="phase-title">🔵 المرحلة الثالثة: التجميع والتشغيل في (${cleanDomainName})</div>
+          <ul class="sec-list">
+            ${domainAction}
+            <li>زيّن الشكل الخارجي بخيط الخيش أو الملصقات التعريفية ليصبح جاهزاً للاستخدام العملي.</li>
+          </ul>
+        `;
+        benefit = `يعيد استغلال (${cleanWasteName}) بدلاً من رميها في النفايات، ويوفر تكلفة شراء (${cleanDomainName}) جديدة مع تقليل انبعاثات التصنيع.`;
+      }
+
+      document.getElementById("projToolsList").innerHTML = tools.map(t => `<li>${t}</li>`).join("");
+      document.getElementById("projStepsContainer").innerHTML = stepsHTML;
+      document.getElementById("projBenefitText").textContent = benefit;
+      document.getElementById("projSafetyText").textContent = safety;
+
+      const card = document.getElementById("projectCard");
+      card.style.display = "block";
+      banner.scrollIntoView({ behavior: "smooth" });
+      // تسجيل النقاط وتوفير الكربون العلمي الدقيق والثابت لكل مخلف + 2 نقطة خضراء
+      const exactUpcycleCo2 = waste.co2 || 0.1850;
+      if (typeof completeEcoAction === "function") {
+        completeEcoAction("UPCYCLE", exactUpcycleCo2, 2);
+      }
+    }
+
+    // التهيئة عند فتح الصفحة + التحديد التلقائي للبلاستيك عند القدوم من فاحص البلاستيك
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.location.search.includes("auto=plastic")) {
+        selectedWasteId = "pet";
+      }
+      renderGrids();
+    });
+  </script>
+  <script src="eco-tracker.js"></script>
+
+</body>
+</html>

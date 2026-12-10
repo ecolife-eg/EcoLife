@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | طبيب النبات الذكي</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #e8f5e9 0%, #f4fbf5 100%);
+      color: #132a17;
+    }
+    .navbar {
+      background: linear-gradient(135deg, #0b2e13, #1b5e20);
+      color: #fff; padding: 14px 20px; display: flex; justify-content: space-between;
+      align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .btn-home {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1.5px solid rgba(255,255,255,0.4);
+      padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px;
+    }
+    .brand { font-size: 20px; font-weight: 900; }
+    .container { max-width: 650px; margin: 30px auto; padding: 0 18px; }
+
+    .header-box { text-align: center; margin-bottom: 26px; }
+    .header-box h1 { font-size: 24px; font-weight: 900; color: #1b5e20; margin-bottom: 6px; }
+    .header-box p { font-size: 14.5px; color: #4a634e; font-weight: 600; }
+
+    .choice-grid { display: flex; flex-direction: column; gap: 18px; }
+    .choice-card {
+      background: #ffffff; border: 2.5px solid #b9dfb9; border-radius: 24px;
+      padding: 24px; text-decoration: none; color: #132a17;
+      display: flex; align-items: center; gap: 18px;
+      box-shadow: 0 10px 25px rgba(27, 94, 32, 0.08);
+      transition: all 0.25s ease;
+    }
+    .choice-card:hover {
+      transform: translateY(-4px); border-color: #2e7d32; background: #f1f8f2;
+      box-shadow: 0 15px 32px rgba(27, 94, 32, 0.18);
+    }
+    .choice-card.ai-card {
+      border-color: #2e7d32;
+      background: linear-gradient(135deg, #ffffff 0%, #e8f5e9 100%);
+    }
+    .icon-circle {
+      width: 68px; height: 68px; border-radius: 20px;
+      background: linear-gradient(135deg, #1b5e20, #388e3c);
+      color: #fff; font-size: 34px; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .choice-info h2 { font-size: 19px; font-weight: 900; color: #1b5e20; margin-bottom: 5px; }
+    .choice-info p { font-size: 13.5px; color: #3d5741; line-height: 1.6; font-weight: 600; }
+    .ai-badge {
+      display: inline-block; background: #1b5e20; color: #fff; font-size: 11px;
+      padding: 2px 10px; border-radius: 12px; margin-bottom: 6px; font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
+    <span class="brand">🩺 طبيب النبات الذكي</span>
+    <span style="width:70px;"></span>
+  </nav>
+
+  <div class="container">
+    <div class="header-box">
+      <h1>كيف تود فحص نباتك اليوم؟</h1>
+      <p>اختر طريقة الفحص المناسبة لتشخيص حالة النبات والحصول على العلاج الطبيعي:</p>
+    </div>
+
+    <div class="choice-grid">
+      <a href="plant-camera.html" class="choice-card ai-card">
+        <div class="icon-circle">📸</div>
+        <div class="choice-info">
+          <span class="ai-badge">✨ مدعوم بالذكاء الاصطناعي AI</span>
+          <h2>1. فحص ورقة النبات بالكاميرا</h2>
+          <p>صوّر أوراق النبات المصابة أو ارفع صورة من جهازك، وسيقوم الذكاء الاصطناعي بفحص اللون والبقع وتحديد العلاج فوراً.</p>
+        </div>
+      </a>
+
+      <a href="plant-doctor.html" class="choice-card">
+        <div class="icon-circle" style="background: linear-gradient(135deg, #2e7d32, #66bb6a);">🌿</div>
+        <div class="choice-info">
+          <h2>2. التشخيص اليدوي حسب الأعراض</h2>
+          <p>اختر العرض الظاهر على نباتك (اصفرار، ذبول، بقع بيضاء، حشرات...) لعرض الروشتة العلاجية الطبيعية الكاملة.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | مرشد الزراعة حسب المكان</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(180deg, #e8f5e9 0%, #f4fbf5 100%); color: #132a17; padding-bottom: 60px; }
+    .navbar { background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .btn-home { background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid #fff; padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px; }
+    .container { max-width: 880px; margin: 22px auto; padding: 0 16px; }
+    .step-card { background: #fff; border: 2px solid #a5d6a7; border-radius: 22px; padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+    .step-title { font-size: 16.5px; font-weight: 900; color: #1b5e20; margin-bottom: 12px; }
+    .places-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; max-height: 320px; overflow-y: auto; padding: 4px; }
+    .place-btn { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 13px; padding: 11px 8px; cursor: pointer; text-align: center; font-weight: 800; font-size: 13px; color: #132a17; }
+    .place-btn:hover { background: #e8f5e9; border-color: #2e7d32; }
+    .place-btn.active { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+    .seasons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 500px) { .seasons-grid { grid-template-columns: repeat(2, 1fr); } }
+    .season-btn { background: #f4fbf5; border: 2px solid #b9dfbb; border-radius: 14px; padding: 13px 8px; cursor: pointer; text-align: center; font-weight: 900; font-size: 14px; color: #132a17; }
+    .season-btn:hover { background: #e8f5e9; }
+    .season-btn.active { background: linear-gradient(135deg, #1b5e20, #388e3c); color: #fff; border-color: #1b5e20; }
+    .btn-generate { width: 100%; padding: 16px; background: linear-gradient(135deg, #1b5e20, #43a047); color: #fff; border: none; border-radius: 16px; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(27,94,32,0.28); }
+    .alert-msg { display: none; margin-top: 12px; background: #ffebee; color: #c62828; border: 1.5px solid #ef9a9a; padding: 12px; border-radius: 12px; font-weight: 800; text-align: center; }
+    .plan-card { display: none; margin-top: 22px; background: #fff; border-radius: 24px; border: 2.5px solid #1b5e20; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.08); }
+    .plan-head { background: linear-gradient(135deg, #0b2e13, #2e7d32); color: #fff; padding: 20px 22px; }
+    .plan-head h3 { font-size: 19px; font-weight: 900; margin-bottom: 8px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(255,255,255,0.22); padding: 4px 13px; border-radius: 20px; font-size: 12.5px; font-weight: 800; }
+    .plan-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .p-block { background: #f7fbf7; border: 1.5px solid #d5e8d7; border-radius: 15px; padding: 15px 18px; }
+    .p-block.crops { background: #e8f5e9; border-right: 6px solid #2e7d32; }
+    .p-block.soil { background: #fff8e1; border-right: 6px solid #f57c00; }
+    .p-block h4 { font-size: 15.5px; font-weight: 900; color: #1b5e20; margin-bottom: 6px; }
+    .p-block.soil h4 { color: #e65100; }
+    .p-block p { font-size: 14.5px; font-weight: 700; line-height: 1.85; white-space: pre-line; }
+    .care-table { width: 100%; border-collapse: collapse; margin-top: 8px; background: #fff; border-radius: 12px; overflow: hidden; }
+    .care-table th { background: #1b5e20; color: #fff; padding: 10px; font-size: 13.5px; text-align: right; }
+    .care-table td { padding: 10px; border-bottom: 1px solid #d5e8d7; font-size: 13.5px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
+    <span style="font-weight:900; font-size:18px;">📅 مرشد الزراعة حسب المكان</span>
+    <span style="width:65px;"></span>
+  </nav>
+
+  <div class="container">
+    <div class="step-card">
+      <div class="step-title">📍 الخطوة 1: اختر مكان الزراعة (أشهر 30 مكاناً)</div>
+      <div class="places-grid" id="placesGrid"></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">🌤️ الخطوة 2: اختر الفصل المناخي الحالي</div>
+      <div class="seasons-grid">
+        <button type="button" class="season-btn" data-season="summer">☀️ الصيف</button>
+        <button type="button" class="season-btn" data-season="winter">❄️ الشتاء</button>
+        <button type="button" class="season-btn" data-season="spring">🌸 الربيع</button>
+        <button type="button" class="season-btn" data-season="autumn">🍂 الخريف</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-generate" id="btnPlan">🌱 اعرض خطة الزراعة المتكاملة</button>
+    <div class="alert-msg" id="alertMsg"></div>
+
+    <div class="plan-card" id="planCard">
+      <div class="plan-head">
+        <h3 id="planTitle"></h3>
+        <div class="badges">
+          <span class="pill" id="badgePlace"></span>
+          <span class="pill" id="badgeSeason"></span>
+          <span class="pill" id="badgeHarvest"></span>
+        </div>
+      </div>
+      <div class="plan-body">
+        <div class="p-block crops">
+          <h4>🌿 قائمة بأفضل المحاصيل والنباتات المناسبة لك الآن:</h4>
+          <p id="planCrops"></p>
+        </div>
+        <div class="p-block soil">
+          <h4>🪴 نوع التربة المثالية وحجم الأصيص المناسب:</h4>
+          <p id="planSoil"></p>
+        </div>
+        <div class="p-block">
+          <h4>📋 جدول الري والتسميد الطبيعي المنتظم:</h4>
+          <table class="care-table">
+            <thead><tr><th>البند الزراعي</th><th>التعليمات والكميات الدقيقة</th></tr></thead>
+            <tbody id="careTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const envProfiles = {
+      fullSunOutdoor: {
+        soil: "• عمق الأصيص: 25 - 30 سم.\n• تربة خفيفة: 50% بيتموس + 25% برليت + 25% كمبوست لتصريف ممتاز.",
+        harvest: "الحصاد خلال 35 إلى 55 يوماً",
+        gold: "أدر الأصيص ربع لفة كل 3 أيام لضمان وصول الشمس لجميع جوانب النبات.",
+        seasons: {
+          summer: { crops: "🍅 الطماطم الشيري • 🌶️ الفلفل الحار • 🌿 الريحان والنعناع • 🍆 الباذنجان • 🥒 الخيار", water: "يومياً في الصباح الباكر قبل اشتداد الشمس", fert: "سماد كمبوست سائل أو منقوع قشور الموز كل 10 أيام" },
+          winter: { crops: "🥬 الخس • 🌿 الجرجير والبقدونس • 🧅 البصل الأخضر • 🍓 الفراولة • 🥕 الجزر", water: "مرة كل 3 أيام عند جفاف سطح التربة", fert: "كمبوست متحلل أو شاي الكمبوست كل أسبوعين" },
+          spring: { crops: "🍓 الفراولة • 🌿 النعناع والزعتر • 🫑 الفلفل الرومي • 🍅 الطماطم • 🌹 الورد البلدي", water: "يوم بعد يوم صباحاً", fert: "ملعقة قشر بيض مطحون + كمبوست كل 12 يوماً" },
+          autumn: { crops: "🌿 البقدونس والكزبرة • 🥬 السبانخ • 🧄 الثوم الأخضر • 🌿 الجرجير", water: "كل يومين مع فحص رطوبة التربة بالإصبع", fert: "سماد عضوي مخفف كل أسبوعين" }
+        }
+      },
+      partialSun: {
+        soil: "• عمق الأصيص: 20 - 25 سم مزود بثقوب تصريف سفلية.\n• تربة: 60% بيتموس + 20% برليت + 20% كمبوست.",
+        harvest: "نمو مستمر وحصاد كل 25 يوماً",
+        gold: "تجنب الري وقت الظهيرة وامسح الأوراق بقطعة مبللة أسبوعياً.",
+        seasons: {
+          summer: { crops: "🌿 النعناع البلدي • 🌿 الريحان • 🌱 الألوفيرا • 🪴 نبات العنكبوت", water: "يوم بعد يوم صباحاً", fert: "منقوع تفل القهوة المخفف كل أسبوعين" },
+          winter: { crops: "🌿 البقدونس • 🌿 الكزبرة • 🥬 الخس • 🌿 الزعتر البري", water: "مرة كل 4 أيام", fert: "سماد كمبوست سائل كل 15 يوماً" },
+          spring: { crops: "🌿 النعناع • 🍓 الفراولة • 🌸 البنفسج الأفريقي • 🌿 المريمية", water: "كل يومين صباحاً", fert: "سماد عضوي متوازن كل 12 يوماً" },
+          autumn: { crops: "🌿 الجرجير • 🌿 النعناع • 🪴 البوتس • 🌿 البقدونس", water: "كل 3 أيام", fert: "كمبوست مخفف كل أسبوعين" }
+        }
+      },
+      indoorShade: {
+        soil: "• أصيص 15 - 22 سم بطبق سفلي.\n• تربة داخلية معقمة خالية من الطين: 70% بيتموس + 30% برليت لمنع الحشرات.",
+        harvest: "نمو مستدام طوال العام لتنقية الهواء",
+        gold: "لا تضع النبات في تيار المكيف المباشر وامنحه إضاءة نافذة غير مباشرة.",
+        seasons: {
+          summer: { crops: "🪴 نبات البوتس • 🗡️ جلد النمر • 🪴 الزاميا • 🌿 الألوفيرا بجوار النافذة", water: "مرة كل 5 إلى 7 أيام عند جفاف 3 سم من التربة", fert: "سماد ورقي طبيعي مخفف مرة شهرياً" },
+          winter: { crops: "🪴 البوتس • 🕊️ زنبق السلام • 🗡️ جلد النمر • 🪴 العنكبوت", water: "مرة كل 10 إلى 14 يوماً فقط", fert: "إيقاف التسميد في ذروة البرد والاكتفاء بمسح الأوراق" },
+          spring: { crops: "🪴 البوتس • 🌿 النعناع الداخلي • 🌸 البنفسج • 🪴 الفوجير", water: "مرة أسبوعياً", fert: "سماد عضوي سائل مخفف كل 3 أسابيع" },
+          autumn: { crops: "🗡️ جلد النمر • 🪴 الزاميا • 🪴 نبات المطاط • 🪴 البوتس", water: "مرة كل 8 أيام", fert: "سماد مخفف مرة شهرياً" }
+        }
+      },
+      hydroVertical: {
+        soil: "• زراعة مائية أو مواسير رأسية بدون تربة (برليت + حجر بركاني + كوكو بيت).",
+        harvest: "حصاد سريع أسرع بنسبة 30% (20 - 35 يوماً)",
+        gold: "راقب مستوى الماء في الخزان ونظّفه كل أسبوعين لضمان أكسجين الجذور.",
+        seasons: {
+          summer: { crops: "🌿 الريحان • 🌿 النعناع • 🍅 الطماطم الشيري • 🥒 الخيار", water: "تدوير المحلول المغذي يومياً وتغييره كل 10 أيام", fert: "محلول مغذي مائي متوازن" },
+          winter: { crops: "🥬 الخس بأنواعه • 🍓 الفراولة • 🌿 الجرجير • 🥬 السبانخ", water: "تدوير يومي وتجديد الماء كل أسبوعين", fert: "محلول ورقي مائي" },
+          spring: { crops: "🍓 الفراولة • 🥬 الخس • 🌿 الريحان • 🫑 الفلفل", water: "تجديد الماء كل 10 أيام", fert: "محلول مائي متوازن" },
+          autumn: { crops: "🥬 الخس • 🌿 الجرجير • 🌿 الكزبرة • 🧅 البصل الأخضر", water: "تجديد الماء كل 12 يوماً", fert: "محلول مغذي مخفف" }
+        }
+      }
+    };
+
+    const thirtyPlaces = [
+      { name: "☀️ سطح المنزل المشمس", type: "fullSunOutdoor", co2: 0.1150 },
+      { name: "🌤️ البلكونة المشمسة", type: "partialSun", co2: 0.0680 },
+      { name: "🌥️ البلكونة الظليلة", type: "indoorShade", co2: 0.0480 },
+      { name: "🏡 الحديقة المنزلية", type: "fullSunOutdoor", co2: 0.1300 },
+      { name: "🛋️ داخل غرفة المعيشة", type: "indoorShade", co2: 0.0350 },
+      { name: "🪟 شباك المطبخ المشمس", type: "partialSun", co2: 0.0520 },
+      { name: "📚 المكتب / غرفة الدراسة", type: "indoorShade", co2: 0.0300 },
+      { name: "🏫 حديقة المدرسة", type: "fullSunOutdoor", co2: 0.1450 },
+      { name: "🏠 فناء / حوش المنزل", type: "fullSunOutdoor", co2: 0.1200 },
+      { name: "🧱 سور الحديقة / البلكونة", type: "partialSun", co2: 0.0640 },
+      { name: "⛺ الصوبة البلاستيكية", type: "fullSunOutdoor", co2: 0.1350 },
+      { name: "💧 الزراعة المائية (هيدروبونيك)", type: "hydroVertical", co2: 0.0950 },
+      { name: "🧗 الزراعة العمودية / الجدران", type: "hydroVertical", co2: 0.0900 },
+      { name: "🚪 مدخل المنزل / السلم", type: "indoorShade", co2: 0.0320 },
+      { name: "🧺 أصص وسلال معلقة", type: "partialSun", co2: 0.0550 },
+      { name: "☂️ سطح منزل مغطى بسيران", type: "partialSun", co2: 0.0880 },
+      { name: "🪵 صناديق خشبية للزراعة", type: "fullSunOutdoor", co2: 0.0980 },
+      { name: "🛢️ براميل وجرادل زراعية", type: "fullSunOutdoor", co2: 0.1050 },
+      { name: "🛍️ أكياس زراعية قماشية", type: "fullSunOutdoor", co2: 0.0920 },
+      { name: "🪟 حافة النافذة الخارجية", type: "partialSun", co2: 0.0500 },
+      { name: "🌿 شرفة زجاجية مغلقة", type: "partialSun", co2: 0.0600 },
+      { name: "🛁 حمام مضيء جيد التهوية", type: "indoorShade", co2: 0.0280 },
+      { name: "🛤️ ممر خارجي حول البيت", type: "partialSun", co2: 0.0720 },
+      { name: "🧱 حوض زراعة أسمنتي", type: "fullSunOutdoor", co2: 0.1250 },
+      { name: "🌳 حديقة مجتمعية / شارع", type: "fullSunOutdoor", co2: 0.1600 },
+      { name: "☕ ركن القهوة بالمنزل", type: "indoorShade", co2: 0.0260 },
+      { name: "🛏️ غرفة النوم (نباتات أكسجين)", type: "indoorShade", co2: 0.0340 },
+      { name: "♻️ زجاجات بلاستيك معاد تدويرها", type: "hydroVertical", co2: 0.0825 },
+      { name: "🚜 أرض زراعية مفتوحة", type: "fullSunOutdoor", co2: 0.1800 },
+      { name: "🏡 بيت زجاجي صغير", type: "partialSun", co2: 0.1020 }
+    ];
+
+
+    const seasonLabels = { summer: "☀️ الصيف", winter: "❄️ الشتاء", spring: "🌸 الربيع", autumn: "🍂 الخريف" };
+    let selectedPlace = null;
+    let selectedSeason = null;
+
+    const placesGrid = document.getElementById("placesGrid");
+    thirtyPlaces.forEach(pl => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "place-btn";
+      btn.textContent = pl.name;
+      btn.onclick = function() {
+        document.querySelectorAll(".place-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        selectedPlace = pl;
+        document.getElementById("alertMsg").style.display = "none";
+      };
+      placesGrid.appendChild(btn);
+    });
+
+    document.querySelectorAll(".season-btn").forEach(btn => {
+      btn.onclick = function() {
+        document.querySelectorAll(".season-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        selectedSeason = this.getAttribute("data-season");
+        document.getElementById("alertMsg").style.display = "none";
+      };
+    });
+
+    document.getElementById("btnPlan").onclick = function() {
+      const alertBox = document.getElementById("alertMsg");
+      if (!selectedPlace) {
+        alertBox.textContent = "⚠️ الخطوة 1 ناقصة: اختر مكان الزراعة من القائمة أولاً!";
+        alertBox.style.display = "block";
+        return;
+      }
+      if (!selectedSeason) {
+        alertBox.textContent = "⚠️ الخطوة 2 ناقصة: اختر الفصل المناخي الحالي أولاً!";
+        alertBox.style.display = "block";
+        return;
+      }
+
+      alertBox.style.display = "none";
+      const profile = envProfiles[selectedPlace.type];
+      const sData = profile.seasons[selectedSeason];
+
+      document.getElementById("planTitle").textContent = "🌱 خطة الزراعة المثالية في: " + selectedPlace.name;
+      document.getElementById("badgePlace").textContent = "المكان: " + selectedPlace.name;
+      document.getElementById("badgeSeason").textContent = "الفصل: " + seasonLabels[selectedSeason];
+      document.getElementById("badgeHarvest").textContent = profile.harvest;
+      document.getElementById("planCrops").textContent = sData.crops;
+      document.getElementById("planSoil").textContent = profile.soil + "\n\n💡 النصيحة الذهبية: " + profile.gold;
+
+      document.getElementById("careTableBody").innerHTML = `
+        <tr><td>💧 جدول ومواعيد الري</td><td>${sData.water}</td></tr>
+        <tr><td>🌿 التسميد الطبيعي والجرعة</td><td>${sData.fert}</td></tr>
+        <tr><td>☀️ الإضاءة والتهوية</td><td>توفير التهوية الجيدة ومراعاة ضوء ${seasonLabels[selectedSeason]} في ${selectedPlace.name}</td></tr>
+      `;
+
+      const card = document.getElementById("planCard");
+      card.style.display = "block";
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      // تسجيل النقاط وتوفير الكربون بدقة علمية متغيرة حسب بيئة المكان
+      const exactGuideCo2 = selectedPlace.co2 || 0.0625;
+      if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
+        localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
+      }
+      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
+      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
+
+      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
+      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + exactGuideCo2).toFixed(4));
+
+      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_GUIDE") || "0", 10);
+      localStorage.setItem("ECOLIFE_CNT_GUIDE", oldCnt + 1);
+
+      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_GUIDE") || "0");
+      localStorage.setItem("ECOLIFE_CO2_GUIDE", (oldModCo2 + exactGuideCo2).toFixed(4));
+
+      const toast = document.createElement("div");
+      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) ووفّرت ${exactGuideCo2.toFixed(4)} كجم من انبعاثات CO₂`;
+      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    };
+  </script>
+
+</body>
+</html>

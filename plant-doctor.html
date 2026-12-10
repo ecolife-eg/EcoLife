@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | طبيب النبات الذكي الشامل</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(180deg, #e8f5e9 0%, #f4fbf5 100%); color: #132a17; padding-bottom: 50px; }
+    .navbar { background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .btn-back { background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid #fff; padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px; }
+    .container { max-width: 860px; margin: 22px auto; padding: 0 16px; }
+    .step-card { background: #fff; border: 2px solid #a5d6a7; border-radius: 22px; padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(27,94,32,0.08); }
+    .step-title { font-size: 18.5px; font-weight: 900; color: #1b5e20; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .seasons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 550px) { .seasons-grid { grid-template-columns: repeat(2, 1fr); } }
+    .season-btn { background: #f4fbf5; border: 2px solid #b9dfb9; border-radius: 14px; padding: 13px 8px; cursor: pointer; text-align: center; font-weight: 800; font-size: 15.5px; color: #1b5e20; transition: 0.2s; }
+    .season-btn:hover { background: #e8f5e9; border-color: #2e7d32; }
+    .season-btn.active { background: linear-gradient(135deg, #1b5e20, #388e3c); color: #fff; border-color: #1b5e20; transform: translateY(-2px); }
+    .plants-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px; max-height: 290px; overflow-y: auto; padding: 4px; }
+    .plant-btn { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 12px; padding: 10px 8px; cursor: pointer; text-align: center; font-size: 14px; font-weight: 800; color: #132a17; transition: 0.2s; }
+    .plant-btn:hover { background: #e8f5e9; border-color: #2e7d32; }
+    .plant-btn.active { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+    .symptoms-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px; }
+    .sym-item { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 13px; padding: 12px 14px; cursor: pointer; text-align: right; transition: 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; color: #132a17; }
+    .sym-item:hover { background: #e8f5e9; border-color: #2e7d32; }
+    .sym-item.active { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+    .sym-num { background: #e8f5e9; color: #1b5e20; min-width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 900; flex-shrink: 0; }
+    .sym-item.active .sym-num { background: #fff; color: #1b5e20; }
+    .btn-analyze-plant { width: 100%; padding: 17px; background: linear-gradient(135deg, #1b5e20, #43a047); color: #fff; border: none; border-radius: 18px; font-size: 19px; font-weight: 900; cursor: pointer; box-shadow: 0 10px 25px rgba(27,94,32,0.3); margin-top: 6px; }
+    .btn-analyze-plant:hover { background: linear-gradient(135deg, #0b2e13, #2e7d32); }
+    .alert-msg { display: none; margin-top: 12px; background: #ffebee; color: #c62828; border: 1.5px solid #ef9a9a; padding: 12px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 14.5px; }
+    .ai-report { display: none; margin-top: 22px; background: #fff; border-radius: 24px; border: 2.5px solid #1b5e20; overflow: hidden; box-shadow: 0 15px 38px rgba(0,0,0,0.14); }
+    .report-head { background: linear-gradient(135deg, #0b2e13, #2e7d32); color: #fff; padding: 20px 22px; }
+    .report-head h3 { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+    .badges-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 800; }
+    .report-body { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .r-block { background: #f7fbf7; border: 1.5px solid #d5e8d7; border-radius: 15px; padding: 15px 18px; }
+    .r-block.natural { background: #e8f5e9; border-right: 6px solid #2e7d32; }
+    .r-block.season-tip { background: #e3f2fd; border-color: #90caf9; border-right: 6px solid #1565c0; }
+    .r-block.cause { background: #fff8e1; border-color: #ffe082; border-right: 6px solid #f57c00; }
+    .r-block h4 { font-size: 16px; font-weight: 900; color: #1b5e20; margin-bottom: 6px; }
+    .r-block.season-tip h4 { color: #0d47a1; }
+    .r-block.cause h4 { color: #e65100; }
+    .r-block p { font-size: 14.5px; line-height: 1.9; font-weight: 600; white-space: pre-line; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="plant-doctor-choice.html" class="btn-back">⬅️ رجوع</a>
+    <span style="font-weight:900; font-size:19px;">🩺 طبيب النبات الذكي</span>
+    <span style="width:60px;"></span>
+  </nav>
+
+  <div class="container">
+    <div class="step-card">
+      <div class="step-title">🌦️ الخطوة 1: اختر الفصل المناخي الحالي</div>
+      <div class="seasons-grid">
+        <button type="button" class="season-btn" data-season="summer">☀️ الصيف</button>
+        <button type="button" class="season-btn" data-season="winter">❄️ الشتاء</button>
+        <button type="button" class="season-btn" data-season="spring">🌸 الربيع</button>
+        <button type="button" class="season-btn" data-season="autumn">🍂 الخريف</button>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">🌱 الخطوة 2: اختر نوع النبات (أشهر 30 نباتاً)</div>
+      <div class="plants-grid" id="plantsGrid"></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">🔍 الخطوة 3: اختر العرض الظاهر على النبات (30 عرضاً شائعاً)</div>
+      <div class="symptoms-list" id="symptomsList"></div>
+    </div>
+
+    <button type="button" class="btn-analyze-plant" id="btnAnalyze">🔬 تحليل النبات وعرض النتائج العلاجية</button>
+    <div class="alert-msg" id="alertMsg"></div>
+
+    <div class="ai-report" id="aiReport">
+      <div class="report-head">
+        <h3 id="repTitle"></h3>
+        <div class="badges-row">
+          <span class="pill" id="repPlantBadge"></span>
+          <span class="pill" id="repSeasonBadge"></span>
+        </div>
+      </div>
+      <div class="report-body">
+        <div class="r-block cause">
+          <h4>🔬 التشخيص العلمي والسبب الرئيسي:</h4>
+          <p id="repCause"></p>
+        </div>
+        <div class="r-block natural">
+          <h4>🌿 العلاج الطبيعي المنزلي (بدون كيماويات):</h4>
+          <p id="repNatural"></p>
+        </div>
+        <div class="r-block season-tip">
+          <h4>🌦️ توجيهات العناية حسب الفصل ونوع النبات:</h4>
+          <p id="repSeasonAdvice"></p>
+        </div>
+        <div class="r-block">
+          <h4>🛡️ الوقاية المستدامة وحماية المحصول:</h4>
+          <p id="repPrevent"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSeason = null;
+    let selectedPlant = null;
+    let selectedDiseaseId = null;
+
+    const thirtyPlants = [
+      { name: "🍅 طماطم", tip: "تحتاج شمساً ساطعة 6 ساعات يومياً ودعامات لحمل الثمار." },
+      { name: "🥒 خيار", tip: "يحب التربة الرطبة باستمرار والتهوية الجيدة لمنع البياض الدقيقي." },
+      { name: "🫑 فلفل ألوان", tip: "حساس لزيادة النيتروجين وقت التزهير ويحتاج الكالسيوم والبوتاسيوم." },
+      { name: "🌿 نعناع", tip: "يُزرع في أصيص مستقل لأن جذوره سريعة الانتشار ويحب الرطوبة المعتدلة." },
+      { name: "🌱 ريحان", tip: "يحتاج تقليم القمم النامية باستمرار لزيادة تفرعه ومنع التزهير المبكر." },
+      { name: "🍓 فراولة", tip: "تحتاج تربة خفيفة جيدة التصريف مع وضع قش تحت الثمار لحمايتها من التربة." },
+      { name: "🍋 ليمون", tip: "يحتاج تسميداً متوازناً بالحديد والبوتاسيوم وشمساً مباشرة." },
+      { name: "🫒 زيتون", tip: "شجرة متحملة للجفاف وتحتاج تربة جيدة الصرف وتقليماً سنوياً." },
+      { name: "🥭 مانجو", tip: "تحتاج حماية من الصقيع في الشتاء ورياً منتظماً أثناء تكوين الثمار." },
+      { name: "🥔 بطاطس", tip: "تُزرع في تربة عميقة مفككة مع تغطية الدرنات بالتربة حتى لا تخضرّ." },
+      { name: "🍆 باذنجان", tip: "محصول صيفي محب للدفء ويحتاج مراقبة دورية ضد العنكبوت الأحمر." },
+      { name: "🥬 جرجير", tip: "سريع النمو ويُحصد بانتظام؛ يحتاج رياً خفيفاً ومتقارباً." },
+      { name: "🌿 بقدونس وكزبرة", tip: "يفضلان الجو المعتدل وتربة غنية بالمادة العضوية." },
+      { name: "🧄 ثوم", tip: "يُزرع في الخريف ويحتاج تربة مفككة ويُوقف الري قبل الحصاد بأسبوعين." },
+      { name: "🧅 بصل", tip: "يحتاج إضاءة كاملة وتقليل الري عند بداية تضخم الأبصال." },
+      { name: "🫘 فول بلدي", tip: "محصول شتوي يثبت النيتروجين في التربة ويحتاج وقاية من حشرة المنّ." },
+      { name: "🌾 قمح", tip: "يحتاج رياً منتظماً في مراحل التفريع وطرد السنابل." },
+      { name: "🌽 ذرة", tip: "تحتاج شمساً كاملة وتسميداً عضوياً غنياً بالنيتروجين." },
+      { name: "🌴 نخيل", tip: "يتحمل الحرارة والملوحة ويحتاج تسميداً عضوياً في الخريف." },
+      { name: "🌵 صبار وألوفيرا", tip: "يُروى فقط عند جفاف التربة تماماً 100%؛ عدوه الأول هو كثرة الماء." },
+      { name: "🪴 نبات البوتس", tip: "نبات ظل داخلي يتحمل الإضاءة المتوسطة ويُروى مرة أسبوعياً." },
+      { name: "🌹 ورد بلدي", tip: "يحتاج شمساً صباحية وتقليماً للأزهار الذابلة لتشجيع نمو براعم جديدة." },
+      { name: "🌼 ياسمين وفل", tip: "يحتاج تسميداً بالحديد والبوتاسيوم لزيادة كثافة الأزهار ورائحتها." },
+      { name: "🍎 رمان", tip: "يحتاج انتظاماً دقيقاً في الري لتجنب تشقق الثمار." },
+      { name: "🍈 تين", tip: "شجرة قوية تحتاج شمساً مباشرة وتقليماً شتوياً." },
+      { name: "🍇 عنب", tip: "يحتاج تربية على تكعيبة وتهوية جيدة للعناقيد." },
+      { name: "🍐 جوافة", tip: "تتحمل أنواع التربة المختلفة وتحتاج رياً منتظماً في الصيف." },
+      { name: "🍌 موز", tip: "يحتاج رطوبة عالية وحماية من الرياح الشديدة وتربة غنية بالبوتاسيوم." },
+      { name: "🍊 برتقال ويوسفي", tip: "يحتاج تسميداً بالعناصر الصغرى (الحديد والزنك) لمنع اصفرار الأوراق." },
+      { name: "🌻 عباد الشمس", tip: "يتجه نحو الشمس ويحتاج تربة عميقة ورياً منتظماً." }
+    ];
+
+    const seasonDetails = {
+      summer: { name: "☀️ الصيف", advice: "• الرش العلاجي في الصيف يكون بعد غروب الشمس مباشرة لتجنب احتراق الأوراق.\n• اروِ النبات في الصباح الباكر بعمق وتجنب رش الماء البارد وقت الظهيرة." },
+      winter: { name: "❄️ الشتاء", advice: "• الرش العلاجي في الشتاء يكون في منتصف النهار المشمس حتى تجف الأوراق قبل برودة الليل.\n• قلل مرات الري للنصف لأن التبخر بطيء في الشتاء." },
+      spring: { name: "🌸 الربيع", advice: "• الرش العلاجي يكون في الصباح الباكر قبل نشاط النحل الملقح للأزهار.\n• ادعم النبات بالأسمدة الطبيعية (قشور الموز والكمبوست) لتقوية النمو الربيعي." },
+      autumn: { name: "🍂 الخريف", advice: "• قلم الأوراق السفلية القديمة لتحسين التهوية ومنع الرطوبة الفطرية.\n• أضف طبقة من السماد العضوي المتحلل حول الجذور." }
+    };
+
+    const thirtyDiseases = [
+      { id: 1, co2: 0.0320, name: "اصفرار الأوراق السفلية وتساقطها", cause: "زيادة مياه الري مما يخنق الجذور، أو نقص عنصر النيتروجين في التربة.", natural: "قلل الري واترك سطح التربة يجف 3 سم، ثم اسقِ النبات بمنقوع تفل القهوة أو شاي الكمبوست المخفف.", prevent: "تأكد من وجود ثقوب تصريف في قاع الأصيص." },
+      { id: 2, co2: 0.0480, name: "اصفرار الأوراق الحديثة مع بقاء العروق خضراء", cause: "نقص عنصر الحديد (الكلوروز) بسبب ارتفاع قلوية التربة أو الماء.", natural: "أضف ملعقة صغيرة من الخل الأبيض إلى لتر ماء الري مرة واحدة، واستخدم سماداً عضوياً غنياً بالحديد.", prevent: "تجنب الري المستمر بالماء عالي الملوحة." },
+      { id: 3, co2: 0.0340, name: "احتراق وجفاف حواف الأوراق (لون بني)", cause: "تعرض النبات لشمس الظهيرة الحارقة أو تراكم الأملاح في التربة.", natural: "اغسل التربة بماء نظيف وفير مرة واحدة لطرد الأملاح، وقص الأطراف الجافة بمقص معقم.", prevent: "استخدم ماءً مفلترًا أو اترك ماء الصنبور 24 ساعة قبل الري." },
+      { id: 4, co2: 0.0650, name: "ذبول النبات وارتخاء الساق رغم رطوبة التربة", cause: "بداية تعفن الجذور بسبب ركود الماء أو فطريات التربة.", natural: "أخرج النبات بلطف، قص الجذور البنية اللينة، وانقله إلى تربة جديدة جافة ومخلوطة بالبرليت.", prevent: "لا تسقِ النبات إلا بعد التأكد من جفاف التربة بإصبعك." },
+      { id: 5, co2: 0.0290, name: "ذبول النبات وجفاف التربة وتصلبها", cause: "عطش شديد وفقدان الخلايا النباتية لضغط الماء.", natural: "اسقِ النبات تدريجياً وعلى دفعتين حتى يتشرب الماء، ثم ضعه في مكان مظلل ليوم كامل.", prevent: "انتظم في مواعيد الري حسب الفصل المناخي." },
+      { id: 6, co2: 0.0750, name: "طبقة بودرة بيضاء على الأوراق (البياض الدقيقي)", cause: "عدوى فطرية تنتشر بسبب الرطوبة العالية وسوء التهوية.", natural: "رش الأوراق بمحلول (ملعقة صغيرة بيكربونات الصوديوم + نصف ملعقة صابون سائل في لتر ماء) عصراً.", prevent: "تجنب رش الأوراق بالماء ليلاً وباعد بين الأصص للتهوية." },
+      { id: 7, co2: 0.0720, name: "بقع صفراء أعلى الورقة وزغب رمادي أسفلها (البياض الزغبي)", cause: "فطريات تنشط في الأجواء الرطبة والضبابية.", natural: "أزل الأوراق المصابة ورش النبات بمنقوع القرفة أو البابونج المركز كمضاد فطري طبيعي.", prevent: "اسقِ التربة مباشرة وتجنب بلل الأوراق أثناء الري." },
+      { id: 8, co2: 0.0680, name: "حشرات صغيرة خضراء أو سوداء على البراعم (حشرة المنّ)", cause: "آفة حشرية تمتص عصارة النبات وتجذب النمل.", natural: "اغسل الأوراق برذاذ الماء القوي، ثم رش منقوع الثوم والفلفل الحار مع قطرتين من صابون الأطباق.", prevent: "ازرع الريحان أو النعناع بجانب النبات لطرد الحشرات طبيعياً." },
+      { id: 9, co2: 0.0700, name: "كتل قطنية بيضاء لزجة على الساق والأوراق (البق الدقيقي)", cause: "حشرة تفرز مادة شمعية بيضاء لحماية نفسها وتمتص العصارة.", natural: "امسح الكتل القطنية بعود قطني مبلل بالكحول المخفف، ثم اغسل النبات برذاذ الماء والصابون الطبيعي.", prevent: "اعزل أي نبات جديد لمدة أسبوع قبل وضعه مع باقي النباتات." },
+      { id: 10, co2: 0.0720, name: "خيوط عنكبوتية دقيقة ونقط صفراء (العنكبوت الأحمر)", cause: "آفة الأكاروس التي تنشط في الجو الحار والجاف جداً.", natural: "امسح أسفل الأوراق بقطعة مبللة ورش النبات برذاذ ماء ناعم صباحاً لرفع الرطوبة.", prevent: "حافظ على ترطيب الجو حول النبات في الأيام شديدة الحرارة." },
+      { id: 11, co2: 0.0550, name: "ذبابة بيضاء صغيرة تطير عند لمس النبات", cause: "حشرة الذبابة البيضاء التي تضع بيضها أسفل الأوراق وتنقل الفيروسات.", natural: "علّق مصائد لاصقة صفراء بجانب النبات ورش أسفل الأوراق بمحلول الصابون البوتاسي المخفف.", prevent: "وفّر تظليلاً جزئياً للنبات وقت الذروة صيفاً." },
+      { id: 12, co2: 0.0640, name: "خطوط وأنفاق بيضاء متعرجة داخل الورقة (صانعات الأنفاق)", cause: "يرقات ذبابة صغيرة تحفر وتتغذى داخل أنسجة الورقة.", natural: "اقطع الأوراق المصابة بشدة وتخلص منها بعيداً، ورش زيت النيم الطبيعي على الأوراق السليمة.", prevent: "استخدم شباكاً ناعماً لحماية الشتلات الصغيرة في بداية الموسم." },
+      { id: 13, co2: 0.0540, name: "تجعد والتفاف الأوراق للأعلى أو الأسفل", cause: "إصابة بحشرات ماصة (المنّ أو التربس) أو إجهاد حراري شديد.", natural: "رش النبات بمحلول الثوم والصابون الطبيعي مع التركيز على القمم النامية.", prevent: "انتظم في الري ووفّر تهوية جيدة." },
+      { id: 14, co2: 0.0740, name: "بقع بنية دائرية متداخلة (اللفحة المبكرة / الألترناريا)", cause: "فطر يصيب الأوراق السفلية القريبة من التربة.", natural: "أزل الأوراق السفلية الملامسة للتربة ورش النبات بمنقوع الثوم أو بيكربونات الصوديوم المخففة.", prevent: "غطِّ سطح التربة بالقش لمنع تطاير جراثيم الفطر مع ماء الري." },
+      { id: 15, co2: 0.0580, name: "تعفن أسود في قاعدة الثمرة (عفن الطرف الزهري)", cause: "نقص عنصر الكالسيوم أو عدم انتظام الري أثناء عقد الثمار.", natural: "اطحن قشور البيض المغسولة وانقعها في الخل والماء ثم اسقِ بها التربة لتوفير كالسيوم سريع الامتصاص.", prevent: "حافظ على رطوبة التربة ثابتة دون تعطيش ثم إغراق." },
+      { id: 16, co2: 0.0520, name: "تساقط الأزهار قبل عقد الثمار", cause: "ارتفاع مفاجئ في الحرارة، قلة التلقيح، أو نقص البوتاسيوم والفوسفور.", natural: "انتظم في مواعيد الري وأضف منقوع قشور الموز الغني بالبوتاسيوم كل 10 أيام.", prevent: "هز أزهار الطماطم والفلفل برفق صباحاً للمساعدة في التلقيح." },
+      { id: 17, co2: 0.0460, name: "توقف نمو النبات وتقزم الأوراق (لون أخضر داكن أو بنفسجي)", cause: "نقص عنصر الفوسفور أو برودة التربة الشديدة.", natural: "أضف سماد الكمبوست المتحلل للتربة واحمِ النبات من تيارات الهواء البارد ليلاً.", prevent: "التزم بالتسميد العضوي المتوازن في بداية موسم النمو." },
+      { id: 18, co2: 0.0620, name: "ثقوب كبيرة وتآكل في حواف الأوراق (الديدان والقواقع)", cause: "ديدان ورق القطن أو القواقع الليلية التي تتغذى على الأوراق.", natural: "افحص النبات ليلاً وأزل اليرقات يدوياً، ورش منقوع النيم الطبيعي أو مطحون قشر البيض حول الساق.", prevent: "نظّف محيط الأصيص من الأوراق المتساقطة التي تختبئ تحتها الآفات." },
+      { id: 19, co2: 0.0450, name: "وجود نمل بكثرة يتسلق ساق النبات", cause: "النمل يحمي حشرة المنّ والبق الدقيقي للحصول على إفرازاتها السكرية.", natural: "عالج المنّ أولاً، ورش القرفة المطحونة أو قشور الليمون حول قاعدة الأصيص لطرد النمل.", prevent: "راقب النبات فور ظهور النمل لأنه مؤشر مبكر لوجود المنّ." },
+      { id: 20, co2: 0.0560, name: "طبقة سوداء تشبه السخام على الأوراق (العفن الهبابي)", cause: "فطر ينمو فوق المادة السكرية التي تفرزها حشرات المنّ والذبابة البيضاء.", natural: "امسح الأوراق بقطعة مبللة بالماء والصابون الطبيعي لإزالة السخام وعالج الحشرات الماصة.", prevent: "الوقاية من المنّ والبق الدقيقي تمنع ظهور العفن الهبابي تماماً." },
+      { id: 21, co2: 0.0730, name: "تبقع الأوراق بنقط حمراء أو برتقالية (مرض الصدأ)", cause: "فطريات الصدأ التي تنتشر في الرطوبة العالية والازدحام.", natural: "قص الأوراق المصابة فوراً ولا تضعها في الكمبوست، ورش النبات بمحلول بيكربونات الصوديوم المخففة.", prevent: "حسّن التهوية حول النبات وقلل الرطوبة الزائدة." },
+      { id: 22, co2: 0.0630, name: "اسوداد وذبول البادرات الصغيرة عند سطح التربة", cause: "مرض سقوط البادرات الفطري نتيجة زيادة الري وسوء التهوية.", natural: "رش سطح التربة بمسحوق القرفة كمضاد فطري طبيعي وقلل الري فوراً.", prevent: "استخدم تربة معقمة وخفيفة لزراعة البذور." },
+      { id: 23, co2: 0.0660, name: "انتفاخات وعقد غريبة على الجذور (نيماتودا تعقد الجذور)", cause: "ديدان ثعبانية مجهرية في التربة تهاجم الجذور وتمنع امتصاص الغذاء.", natural: "اخلط التربة بالكمبوست المتحلل وازرع نبات القطيفة (الماريجولد) لطرد النيماتودا طبيعياً.", prevent: "لا تستخدم تربة زراعية قديمة دون تعقيمها بالشمس." },
+      { id: 24, co2: 0.0600, name: "تبرقش الأوراق بلون أخضر فاتح وداكن (فيروس الموزاييك)", cause: "عدوى فيروسية تنتقل عبر الحشرات أو أدوات التقليم الملوثة.", natural: "اعزل النبات المصاب فوراً وعقّم مقص التقليم بالكحول قبل استخدامه لنبات آخر.", prevent: "كافح الذبابة البيضاء والمنّ بانتظام لأنها الناقل الرئيسي للفيروس." },
+      { id: 25, co2: 0.0670, name: "عفن رمادي زغبي على الثمار والأزهار (البوتريتس)", cause: "فطر العفن الرمادي بسبب البرودة والرطوبة العالية وملامسة الثمار للأرض.", natural: "أزل الثمار المصابة فوراً وارفع الأفرع عن التربة مع تحسين التهوية.", prevent: "تجنب الري المسائي في الأجواء الباردة." },
+      { id: 26, co2: 0.0640, name: "اصفرار وموت أطراف الأوراق مع بقع بيضاء (حشرة التربس)", cause: "حشرة دقيقة جداً تكشط سطح الورقة وتمتص عصارتها.", natural: "رش النبات بمنقوع الثوم والصابون البوتاسي صباحاً وعلّق مصائد زرقاء لاصقة.", prevent: "حافظ على نظافة محيط النبات من الحشائش." },
+      { id: 27, co2: 0.0400, name: "تشقق ثمار النبات قبل النضج", cause: "ري غزير مفاجئ بعد فترة عطش طويلة.", natural: "اجنِ الثمار الناضجة فوراً وانتظم في كميات الري اليومية.", prevent: "استخدم نظام الري بالتنقيط للحفاظ على رطوبة ثابتة." },
+      { id: 28, co2: 0.0310, name: "نمو طحالب خضراء على سطح تربة الأصيص", cause: "رطوبة دائمة، إضاءة مباشرة على التربة الرطبة، وسوء تصريف.", natural: "اكشط الطبقة الخضراء، قلّب سطح التربة بشوكة صغيرة، ورش قليل من القرفة المطحونة.", prevent: "باعد بين فترات الري واسمح للشمس بتجفيف السطح." },
+      { id: 29, co2: 0.0330, name: "سقوط الأوراق الخضراء السليمة فجأة", cause: "صدمة بيئية (نقل النبات لمكان جديد، تيار هواء بارد، أو تغيير مفاجئ في الإضاءة).", natural: "ثبّت مكان النبات ولا تحركه كثيراً، وانتظم في الري المعتدل حتى يستعيد توازنه.", prevent: "تجنب وضع النباتات قرب المكيفات أو الأبواب المفتوحة." },
+      { id: 30, co2: 0.0380, name: "ضعف عام وبطء شديد في نمو النبات رغم سلامة الأوراق", cause: "التفاف الجذور وازدحامها داخل أصيص صغير، أو استنزاف غذاء التربة.", natural: "انقل النبات إلى أصيص أكبر بـ 5 سم مع فك تشابك الجذور برفق وإضافة تربة جديدة.", prevent: "بدّل الأصيص مرة كل سنة أو سنتين للنباتات سريعة النمو." }
+    ];
+
+    document.querySelectorAll(".season-btn").forEach(btn => {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".season-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        currentSeason = this.getAttribute("data-season");
+        document.getElementById("alertMsg").style.display = "none";
+      });
+    });
+
+    const plantsGrid = document.getElementById("plantsGrid");
+    thirtyPlants.forEach(p => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "plant-btn";
+      btn.textContent = p.name;
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".plant-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        selectedPlant = p;
+        document.getElementById("alertMsg").style.display = "none";
+      });
+      plantsGrid.appendChild(btn);
+    });
+
+    const symptomsContainer = document.getElementById("symptomsList");
+    thirtyDiseases.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sym-item";
+      btn.innerHTML = `<span class="sym-num">${item.id}</span><span>${item.name}</span>`;
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".sym-item").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        selectedDiseaseId = item.id;
+        document.getElementById("alertMsg").style.display = "none";
+      });
+      symptomsContainer.appendChild(btn);
+    });
+
+    document.getElementById("btnAnalyze").addEventListener("click", function() {
+      const alertBox = document.getElementById("alertMsg");
+      if (!currentSeason) { alertBox.textContent = "⚠️ الخطوة 1 ناقصة: اختر الفصل المناخي أولاً!"; alertBox.style.display = "block"; return; }
+      if (!selectedPlant) { alertBox.textContent = "⚠️ الخطوة 2 ناقصة: اختر نوع النبات من القائمة أولاً!"; alertBox.style.display = "block"; return; }
+      if (!selectedDiseaseId) { alertBox.textContent = "⚠️ الخطوة 3 ناقصة: اختر العرض الظاهر على النبات أولاً!"; alertBox.style.display = "block"; return; }
+
+      alertBox.style.display = "none";
+      const disease = thirtyDiseases.find(d => d.id === selectedDiseaseId);
+      const season = seasonDetails[currentSeason];
+
+      document.getElementById("repTitle").textContent = `🩺 تشخيص ${selectedPlant.name}: ${disease.name}`;
+      document.getElementById("repPlantBadge").textContent = `النبات: ${selectedPlant.name}`;
+      document.getElementById("repSeasonBadge").textContent = `الفصل: ${season.name}`;
+      document.getElementById("repCause").textContent = disease.cause;
+      document.getElementById("repNatural").textContent = disease.natural;
+      document.getElementById("repSeasonAdvice").textContent = `• نصيحة خاصة بـ (${selectedPlant.name}): ${selectedPlant.tip}\n${season.advice}`;
+      document.getElementById("repPrevent").textContent = disease.prevent;
+
+      const reportBox = document.getElementById("aiReport");
+      reportBox.style.display = "block";
+      reportBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      const exactDocCo2 = disease.co2 || 0.0450;
+      if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
+        localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
+      }
+      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
+      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
+
+      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
+      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + exactDocCo2).toFixed(4));
+
+      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_DOCTOR") || "0", 10);
+      localStorage.setItem("ECOLIFE_CNT_DOCTOR", oldCnt + 1);
+
+      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_DOCTOR") || "0");
+      localStorage.setItem("ECOLIFE_CO2_DOCTOR", (oldModCo2 + exactDocCo2).toFixed(4));
+
+      const toast = document.createElement("div");
+      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) ووفّرت ${exactDocCo2.toFixed(4)} كجم من انبعاثات CO₂`;
+      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    });
+  </script>
+
+
+</body>
+</html>

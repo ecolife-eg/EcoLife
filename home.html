@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | المنصة الذكية للاستدامة والبيئة</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.2s; }
+    body { min-height: 100vh; background: linear-gradient(160deg, #e8f5e9 0%, #f4fbf5 50%, #dcedc8 100%); color: #132a17; padding-bottom: 90px; }
+    body.dark-mode { background: linear-gradient(160deg, #07190c 0%, #0d2b16 55%, #12381e 100%); color: #e8f5e9; }
+
+    .navbar { background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 18px rgba(0,0,0,0.22); position: sticky; top: 0; z-index: 100; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 900; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-top { background: rgba(255,255,255,0.16); color: #fff; border: 1.5px solid #81c784; padding: 7px 13px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .btn-top:hover { background: #2e7d32; transform: translateY(-1px); }
+
+    /* زر الأثر البيئي أعلى يمين الشاشة وغير ملتصق */
+    .side-tracker-btn { position: fixed; top: 74px; right: 18px; background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; border: 2px solid #81c784; padding: 10px 18px; border-radius: 25px; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.22); z-index: 150; }
+    .side-tracker-btn:hover { transform: translateY(-2px); background: #2e7d32; }
+
+    .side-drawer { position: fixed; top: 128px; right: -380px; width: 345px; max-height: 78vh; overflow-y: auto; background: #ffffff; color: #132a17; border: 2px solid #2e7d32; border-radius: 22px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.28); z-index: 160; transition: right 0.35s ease; }
+    body.dark-mode .side-drawer { background: #0f2d18; color: #e8f5e9; border-color: #81c784; }
+    .side-drawer.open { right: 18px; }
+
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #c8e6c9; padding-bottom: 10px; margin-bottom: 12px; }
+    .drawer-title { font-size: 15.5px; font-weight: 900; color: #1b5e20; }
+    body.dark-mode .drawer-title { color: #a5d6a7; }
+    .btn-close-drawer { background: #e8f5e9; color: #1b5e20; border: none; width: 28px; height: 28px; border-radius: 8px; font-weight: 900; cursor: pointer; }
+
+    .sci-card-mod { background: #f4fbf5; border: 1.5px solid #a5d6a7; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+    body.dark-mode .sci-card-mod { background: #143b20; border-color: #2e7d32; }
+    .sci-row-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; margin-bottom: 3px; }
+    .sci-row-sub { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: #2e7d32; }
+    body.dark-mode .sci-row-sub { color: #81c784; }
+
+    .action-log-title { font-size: 12.5px; font-weight: 900; margin-bottom: 8px; color: #2e7d32; }
+    body.dark-mode .action-log-title { color: #a5d6a7; }
+
+    .container { max-width: 860px; margin: 64px auto 22px; padding: 0 16px; }
+
+    /* بطاقة الترحيب والنقاط والرتب */
+    .hero-card { background: rgba(255, 255, 255, 0.94); border: 2px solid #81c784; border-radius: 24px; padding: 22px; box-shadow: 0 10px 28px rgba(27,94,32,0.12); margin-bottom: 22px; }
+    body.dark-mode .hero-card { background: rgba(15, 45, 24, 0.92); border-color: #2e7d32; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+
+    .hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .welcome-text h2 { font-size: 20px; font-weight: 900; color: #1b5e20; }
+    body.dark-mode .welcome-text h2 { color: #a5d6a7; }
+    .welcome-text p { font-size: 13.5px; color: #2e7d32; font-weight: 700; margin-top: 2px; }
+    body.dark-mode .welcome-text p { color: #81c784; }
+
+    .rank-badge { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; padding: 8px 16px; border-radius: 16px; font-weight: 900; font-size: 14px; box-shadow: 0 4px 12px rgba(27,94,32,0.28); }
+    .points-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; margin-bottom: 7px; }
+    .progress-track { width: 100%; height: 14px; background: #e8f5e9; border-radius: 12px; overflow: hidden; border: 1.5px solid #a5d6a7; margin-bottom: 14px; }
+    body.dark-mode .progress-track { background: #091f10; border-color: #2e7d32; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #43a047, #1b5e20); border-radius: 12px; transition: width 0.5s ease; }
+
+    .ranks-guide { background: #f4fbf5; border: 1.5px dashed #81c784; border-radius: 16px; padding: 12px 14px; font-size: 12.5px; line-height: 1.85; font-weight: 700; }
+    body.dark-mode .ranks-guide { background: #143b20; border-color: #2e7d32; }
+    .ranks-guide-title { font-weight: 900; color: #1b5e20; margin-bottom: 4px; font-size: 13px; }
+    body.dark-mode .ranks-guide-title { color: #a5d6a7; }
+
+    /* شبكة الأقسام الخمسة */
+    .section-title { font-size: 17px; font-weight: 900; color: #1b5e20; margin-bottom: 12px; padding-right: 8px; border-right: 5px solid #2e7d32; }
+    body.dark-mode .section-title { color: #a5d6a7; }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .module-card { background: #ffffff; border: 2px solid #c8e6c9; border-radius: 22px; padding: 20px 18px; text-align: right; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; }
+    body.dark-mode .module-card { background: #10321b; border-color: #2e7d32; }
+    .module-card:hover { transform: translateY(-4px); border-color: #2e7d32; box-shadow: 0 12px 24px rgba(27,94,32,0.18); }
+
+    .mod-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .mod-icon { font-size: 34px; background: #e8f5e9; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
+    body.dark-mode .mod-icon { background: #1b4d2a; }
+    .mod-pts { background: #e8f5e9; color: #1b5e20; padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 900; border: 1px solid #81c784; }
+    body.dark-mode .mod-pts { background: #1b4d2a; color: #a5d6a7; }
+
+    .mod-title { font-size: 17px; font-weight: 900; color: #132a17; margin-bottom: 6px; }
+    body.dark-mode .mod-title { color: #ffffff; }
+    .mod-desc { font-size: 13.5px; color: #3b5940; font-weight: 600; line-height: 1.65; }
+    body.dark-mode .mod-desc { color: #b9e0be; }
+
+    .floating-faq { position: fixed; bottom: 18px; left: 18px; background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; border: 2px solid #81c784; padding: 12px 20px; border-radius: 30px; font-weight: 900; font-size: 14.5px; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.28); z-index: 99; }
+    .floating-cert { position: fixed; bottom: 18px; right: 18px; background: linear-gradient(135deg, #f57f17, #ffb300); color: #132a17; border: 2px solid #fff8e1; padding: 12px 20px; border-radius: 30px; font-weight: 900; font-size: 14.5px; cursor: pointer; box-shadow: 0 8px 22px rgba(245,127,23,0.4); z-index: 99; display: none; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-box { background: #fff; color: #132a17; border-radius: 24px; padding: 24px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.3); border: 2px solid #2e7d32; }
+    body.dark-mode .modal-box { background: #0f2d18; color: #e8f5e9; }
+    .modal-btn { width: 100%; padding: 12px; border: none; border-radius: 14px; font-weight: 900; font-size: 14.5px; cursor: pointer; margin-top: 10px; }
+
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <nav class="navbar">
+    <div class="brand">🌿 EcoLife</div>
+    <div class="top-actions">
+      <button type="button" class="btn-top" id="themeBtn" onclick="toggleTheme()">🌙 ليلي</button>
+      <button type="button" class="btn-top" onclick="openSettings()">⚙️ الإعدادات</button>
+    </div>
+  </nav>
+
+  <!-- زرار الأثر البيئي أعلى يمين الشاشة -->
+  <button type="button" class="side-tracker-btn" onclick="toggleDrawer()">🌍 الأثر البيئي</button>
+  
+  <div class="side-drawer" id="sideDrawer">
+    <div class="drawer-header">
+      <div class="drawer-title">🌍 سجل الأثر البيئي (توفير CO₂)</div>
+      <button type="button" class="btn-close-drawer" onclick="toggleDrawer()">✕</button>
+    </div>
+
+    <div class="action-log-title">📊 توفير انبعاثات الكربون لكل قسم:</div>
+
+    <div class="sci-card-mod">
+      <div class="sci-row-top"><span>🩺 1. طبيب النبات الذكي</span><span id="co2Doc">0.0000 كجم</span></div>
+      <div class="sci-row-sub"><span>الاستخدام: <strong id="cntDoc">0</strong> مرة</span><span>+0.0450 كجم / مرة</span></div>
+    </div>
+
+    <div class="sci-card-mod">
+      <div class="sci-row-top"><span>📅 2. مرشد الزراعة</span><span id="co2Guide">0.0000 كجم</span></div>
+      <div class="sci-row-sub"><span>الاستخدام: <strong id="cntGuide">0</strong> مرة</span><span>+0.0625 كجم / مرة</span></div>
+    </div>
+
+    <div class="sci-card-mod">
+      <div class="sci-row-top"><span>♻️ 3. فاحص البلاستيك</span><span id="co2Plastic">0.0000 كجم</span></div>
+      <div class="sci-row-sub"><span>الاستخدام: <strong id="cntPlastic">0</strong> مرة</span><span>+0.0825 كجم / مرة</span></div>
+    </div>
+
+    <div class="sci-card-mod">
+      <div class="sci-row-top"><span>🥗 4. منقذ الطعام</span><span id="co2Food">0.0000 كجم</span></div>
+      <div class="sci-row-sub"><span>الاستخدام: <strong id="cntFood">0</strong> مرة</span><span>+0.3400 كجم / مرة</span></div>
+    </div>
+
+    <div class="sci-card-mod">
+      <div class="sci-row-top"><span>🛠️ 5. ورشة التدوير</span><span id="co2Upcycle">0.0000 كجم</span></div>
+      <div class="sci-row-sub"><span>الاستخدام: <strong id="cntUpcycle">0</strong> مرة</span><span>+0.1850 كجم / مرة</span></div>
+    </div>
+
+    <div class="sci-card-mod">
+      <div class="sci-row-top"><span>💧 6. مستشار ترشيد المياه</span><span id="co2Water">0.0000 كجم</span></div>
+      <div class="sci-row-sub"><span>الاستخدام: <strong id="cntWater">0</strong> مرة</span><span>توفير المياه والكربون</span></div>
+    </div>
+
+    <div class="sci-card-mod" style="text-align:center; padding:14px; margin-top:12px; background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; border-color:#0b2e13;">
+      <div style="font-size:12.5px; font-weight:800; color:#e8f5e9;">☁️ إجمالي توفير انبعاثات الكربون (CO₂):</div>
+      <div id="sciCo2" style="font-size:24px; font-weight:900; color:#ffffff; margin:4px 0; letter-spacing:0.5px;">0.0000 كجم</div>
+      <div style="font-size:11px; color:#c8e6c9; font-weight:700;">مجموع توفير الأقسام الخمسة • يتجدد كل 24 ساعة</div>
+      <div id="carbonEquivalent" style="font-size:12.5px; color:#fff59d; font-weight:800; margin-top:6px; line-height:1.6;">🌳 يعادل: 0 (لم يتم توفير انبعاثات كربون بعد)</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="dailyTipSlot"></div>
+    <div class="hero-card">
+      <div class="hero-top">
+        <div class="welcome-text">
+          <h2 id="userGreeting">أهلاً بك في EcoLife 👋</h2>
+          <p>افحص وابحث داخل الأقسام لتكسب النقاط الخضراء وتوفّر انبعاثات الكربون فعلياً</p>
+        </div>
+        <div class="rank-badge" id="rankBadge">🌱 مبتدئ أخضر</div>
+      </div>
+
+      <div class="points-row">
+        <span>رصيد نقاطك الخضراء: <strong id="pointsDisplay" style="font-size:17px;">0</strong> نقطة</span>
+        <span id="nextGoalText">الهدف القادم: 201 نقطة</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- شرح الرتب وكيفية الوصول إليها -->
+      <div class="ranks-guide">
+        <div class="ranks-guide-title">🏆 دليل الرتب الخضراء وكيفية الوصول إليها:</div>
+        <div>🌱 <b>مبتدئ أخضر (0 - 200 نقطة):</b> ابدأ بفحص النباتات والعبوات البلاستيكية داخل الأقسام.</div>
+        <div>🌿 <b>صديق للبيئة (201 - 500 نقطة):</b> تُفتح عند إتمام 201 عملية بحث وفحص داخل المنصة مع احتفال خاص.</div>
+        <div>🌍 <b>سفير الاستدامة (+500 نقطة):</b> أعلى رتبة بيئية؛ تمنحك <b>شهادة تقدير رسمية معتمدة</b> قابلة للتحميل والطباعة!</div>
+      </div>
+    </div>
+      <div style="background:linear-gradient(135deg,#fff8e1,#fffde7); border:2px solid #ffb300; border-radius:16px; padding:12px 16px; margin:12px auto 18px; max-width:860px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 4px 12px rgba(255,179,0,0.12);">
+      <div style="font-size:14px; font-weight:800; color:#5d4037;" id="dailyChallengeText">🎯 تحدي اليوم: جاري التحميل...</div>
+      <button type="button" id="btnDailyChallenge" onclick="completeDailyChallenge()" style="background:#ef6c00; color:#fff; border:none; padding:8px 16px; border-radius:12px; font-weight:900; font-size:13px; cursor:pointer;">✅ أتممت التحدي (+3 نقاط)</button>
+    </div>
+    <div class="section-title">🚀 الأدوات التفاعلية الذكية (تُحتسب النقاط والكربون عند إتمام الفحص بالداخل)</div>
+    <div class="modules-grid">
+      <div class="module-card" onclick="window.location.href='plant-doctor.html'">
+        <div class="mod-header">
+          <div class="mod-icon">🩺</div>
+          <span class="mod-pts">+1 نقطة | 0.0450 كجم CO₂</span>
+        </div>
+        <div class="mod-title">1. طبيب النبات الذكي</div>
+        <div class="mod-desc">تشخيص أمراض النباتات بالكاميرا أو الأعراض ووصف علاجات طبيعية آمنة 100%.</div>
+      </div>
+
+      <div class="module-card" onclick="window.location.href='planting-guide.html'">
+        <div class="mod-header">
+          <div class="mod-icon">📅</div>
+          <span class="mod-pts">+1 نقطة | 0.0625 كجم CO₂</span>
+        </div>
+        <div class="mod-title">2. مرشد الزراعة حسب المكان</div>
+        <div class="mod-desc">اختر مكانك والفصل المناخي لتحصل على المحاصيل المناسبة وجدول الري الدقيق.</div>
+      </div>
+
+      <div class="module-card" onclick="window.location.href='plastic-choice.html'">
+        <div class="mod-header">
+          <div class="mod-icon">♻️</div>
+          <span class="mod-pts">+1 نقطة | 0.0825 كجم CO₂</span>
+        </div>
+        <div class="mod-title">3. فاحص البلاستيك</div>
+        <div class="mod-desc">افحص رموز البلاستيك (1 إلى 7) بالكاميرا أو يدوياً لحماية أسرتك من المواد الضارة.</div>
+      </div>
+
+      <div class="module-card" onclick="window.location.href='food-saver.html'">
+        <div class="mod-header">
+          <div class="mod-icon">🥗</div>
+          <span class="mod-pts">+1 نقطة | 0.3400 كجم CO₂</span>
+        </div>
+        <div class="mod-title">4. منقذ الطعام</div>
+        <div class="mod-desc">حوّل بواقي مطبخك لوجبات شهية وتعلم طرق التخزين الصحيحة لتقليل هدر الطعام.</div>
+      </div>
+
+      <div class="module-card" onclick="window.location.href='upcycling.html'">
+        <div class="mod-header">
+          <div class="mod-icon">🛠️</div>
+          <span class="mod-pts">+2 نقطة | 0.1850 كجم CO₂</span>
+        </div>
+        <div class="mod-title">5. ورشة التدوير الإبداعي</div>
+        <div class="mod-desc">اصنع أدوات منزلية وزراعية مفيدة من المخلفات البسيطة بخطوات عملية مصورة.</div>
+        </div>
+
+      <div class="module-card" onclick="window.location.href='water-saver.html'">
+        <div class="mod-header">
+          <div class="mod-icon">💧</div>
+          <span class="mod-pts">+1 نقطة | توفير المياه و CO₂</span>
+        </div>
+        <div class="mod-title">6. مستشار ترشيد المياه</div>
+        <div class="mod-desc">اكتشف طرقاً عملية بسيطة لتوفير المياه العذبة في منزلك وإعادة استخدامها بذكاء.</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <button type="button" class="floating-faq" onclick="window.location.href='faq.html'">❓ أسئلة عامة</button>
+  <button type="button" class="floating-cert" id="certBtn" onclick="openCertificate()">📜 شهادة سفير الاستدامة</button>
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box">
+      <h3 style="font-size:20px; font-weight:900; margin-bottom:12px;">⚙️ إعدادات الحساب</h3>
+      <div id="accountInfo" style="background:#f1f8f2; color:#132a17; padding:12px; border-radius:14px; font-size:14px; font-weight:700; margin-bottom:14px; text-align:right; line-height:1.8;"></div>
+      <button type="button" class="modal-btn" style="background:#ef6c00; color:#fff;" onclick="resetAllData()">🔄 إعادة ضبط المصنع (تصفير النقاط والكربون)</button>
+      <button type="button" class="modal-btn" style="background:#c62828; color:#fff;" onclick="logoutUser()">🚪 تسجيل الخروج من الحساب</button>
+      <button type="button" class="modal-btn" style="background:#e0e0e0; color:#132a17;" onclick="closeModals()">إغلاق</button>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="certModal">
+    <div class="modal-box" style="max-width:560px;">
+      <h3 style="font-size:20px; font-weight:900; color:#1b5e20; margin-bottom:10px;">🏆 تهانينا يا سفير الاستدامة!</h3>
+      <canvas id="certCanvas" width="800" height="540" style="width:100%; border-radius:14px; border:2px solid #ffb300; margin-bottom:12px;"></canvas>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="modal-btn" style="background:#1b5e20; color:#fff; margin-top:0;" onclick="downloadCert()">📥 تحميل كصورة PNG</button>
+        <button type="button" class="modal-btn" style="background:#f57f17; color:#fff; margin-top:0;" onclick="printCert()">🖨️ طباعة الشهادة</button>
+      </div>
+      <button type="button" class="modal-btn" style="background:#e0e0e0; color:#132a17;" onclick="closeModals()">إغلاق</button>
+    </div>
+  </div>
+
+  <script src="eco-tracker.js"></script>
+  <script src="carbon-milestones.js"></script>
+  <script>
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () { history.go(1); };
+
+    const userEmail = localStorage.getItem("ECOLIFE_USER_EMAIL") || "صديق البيئة";
+    const userPhone = localStorage.getItem("ECOLIFE_USER_PHONE") || "غير مسجل";
+    const userName = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail;
+    document.getElementById("userGreeting").textContent = "أهلاً بك يا " + userName + " 👋";
+
+    if (localStorage.getItem("ECOLIFE_DARK_MODE") === "true") {
+      document.body.classList.add("dark-mode");
+      document.getElementById("themeBtn").textContent = "☀️ نهاري";
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("ECOLIFE_DARK_MODE", isDark);
+      document.getElementById("themeBtn").textContent = isDark ? "☀️ نهاري" : "🌙 ليلي";
+    }
+
+    function toggleDrawer() {
+      document.getElementById("sideDrawer").classList.toggle("open");
+    }
+
+    function updateScientificTracker() {
+      if (typeof checkDailyCarbonReset === "function") checkDailyCarbonReset();
+
+      const cDoc = parseFloat(localStorage.getItem("ECOLIFE_CO2_DOCTOR") || "0");
+      const cGuide = parseFloat(localStorage.getItem("ECOLIFE_CO2_GUIDE") || "0");
+      const cPlastic = parseFloat(localStorage.getItem("ECOLIFE_CO2_PLASTIC") || "0");
+      const cFood = parseFloat(localStorage.getItem("ECOLIFE_CO2_FOOD") || "0");
+      const cUpcycle = parseFloat(localStorage.getItem("ECOLIFE_CO2_UPCYCLE") || "0");
+
+      document.getElementById("cntDoc").textContent = localStorage.getItem("ECOLIFE_CNT_DOCTOR") || "0";
+      document.getElementById("co2Doc").textContent = cDoc.toFixed(4) + " كجم";
+
+      document.getElementById("cntGuide").textContent = localStorage.getItem("ECOLIFE_CNT_GUIDE") || "0";
+      document.getElementById("co2Guide").textContent = cGuide.toFixed(4) + " كجم";
+
+      document.getElementById("cntPlastic").textContent = localStorage.getItem("ECOLIFE_CNT_PLASTIC") || "0";
+      document.getElementById("co2Plastic").textContent = cPlastic.toFixed(4) + " كجم";
+
+      document.getElementById("cntFood").textContent = localStorage.getItem("ECOLIFE_CNT_FOOD") || "0";
+      document.getElementById("co2Food").textContent = cFood.toFixed(4) + " كجم";
+
+      document.getElementById("cntUpcycle").textContent = localStorage.getItem("ECOLIFE_CNT_UPCYCLE") || "0";
+      document.getElementById("co2Upcycle").textContent = cUpcycle.toFixed(4) + " كجم";
+      const cWater = parseFloat(localStorage.getItem("ECOLIFE_CO2_WATER") || "0");
+
+      document.getElementById("cntWater").textContent = localStorage.getItem("ECOLIFE_CNT_WATER") || "0";
+      document.getElementById("co2Water").textContent = cWater.toFixed(4) + " كجم";
+
+      const exactSum = cDoc + cGuide + cPlastic + cFood + cUpcycle + cWater;
+      document.getElementById("sciCo2").textContent = exactSum.toFixed(4) + " كجم";
+      if (typeof getCarbonMilestoneText === "function") {
+  document.getElementById("carbonEquivalent").textContent = getCarbonMilestoneText(exactSum);
+}
+
+    }
+
+    function updateDashboard() {
+      const pts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
+      document.getElementById("pointsDisplay").textContent = pts;
+
+      const rankBadge = document.getElementById("rankBadge");
+      const nextGoalText = document.getElementById("nextGoalText");
+      const progressFill = document.getElementById("progressFill");
+      const certBtn = document.getElementById("certBtn");
+
+      if (pts > 500) {
+        rankBadge.textContent = "🌍 سفير الاستدامة";
+        nextGoalText.textContent = "وصلت لأعلى رتبة بيئية! 🎉";
+        progressFill.style.width = "100%";
+        certBtn.style.display = "block";
+      } else if (pts > 200) {
+        rankBadge.textContent = "🌿 صديق للبيئة";
+        nextGoalText.textContent = "متبقي " + (501 - pts) + " نقطة لرتبة سفير الاستدامة";
+        progressFill.style.width = Math.min(100, ((pts - 200) / 300) * 100) + "%";
+        certBtn.style.display = "none";
+      } else {
+        rankBadge.textContent = "🌱 مبتدئ أخضر";
+        nextGoalText.textContent = "متبقي " + (201 - pts) + " نقطة لرتبة صديق للبيئة";
+        progressFill.style.width = Math.min(100, (pts / 200) * 100) + "%";
+        certBtn.style.display = "none";
+      }
+    }
+
+    function openSettings() {
+      document.getElementById("accountInfo").innerHTML =
+        "📧 <b>البريد الإلكتروني:</b> " + userEmail + "<br>" +
+        "📱 <b>رقم الهاتف:</b> " + userPhone + "<br>" +
+        "⭐ <b>النقاط الخضراء:</b> " + (localStorage.getItem("ECOLIFE_POINTS") || "0") + " نقطة";
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function resetAllData() {
+      localStorage.setItem("ECOLIFE_POINTS", "0");
+      localStorage.setItem("ECOLIFE_REAL_CO2", "0");
+      localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
+      ["DOCTOR", "GUIDE", "PLASTIC", "FOOD", "UPCYCLE", "WATER"].forEach(m => {
+        localStorage.setItem("ECOLIFE_CNT_" + m, "0");
+        localStorage.setItem("ECOLIFE_CO2_" + m, "0");
+      });
+      updateDashboard();
+      updateScientificTracker();
+      closeModals();
+    }
+
+  function logoutUser() {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.replace("index.html");
+  }
+
+
+
+    function closeModals() {
+      document.getElementById("settingsModal").style.display = "none";
+      document.getElementById("certModal").style.display = "none";
+    }
+
+    function openCertificate() {
+      document.getElementById("certModal").style.display = "flex";
+      const canvas = document.getElementById("certCanvas");
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#fdfbf7";
+      ctx.fillRect(0, 0, 800, 540);
+      ctx.strokeStyle = "#1b5e20";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, 760, 500);
+      ctx.strokeStyle = "#ffb300";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, 728, 468);
+
+      ctx.fillStyle = "#1b5e20";
+      ctx.font = "bold 36px Cairo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("شهادة تقدير واستدامة بيئية", 400, 110);
+
+      ctx.fillStyle = "#f57f17";
+      ctx.font = "bold 24px Cairo, sans-serif";
+      ctx.fillText("🌍 سفير الاستدامة المعتمد - منصة EcoLife", 400, 160);
+
+      ctx.fillStyle = "#132a17";
+      ctx.font = "600 20px Cairo, sans-serif";
+      ctx.fillText("تُمنح هذه الشهادة بكل فخر وتقدير إلى:", 400, 225);
+
+      ctx.fillStyle = "#0b2e13";
+      ctx.font = "bold 34px Cairo, sans-serif";
+      ctx.fillText(userName, 400, 285);
+
+      ctx.fillStyle = "#2e7d32";
+      ctx.font = "600 18px Cairo, sans-serif";
+      ctx.fillText("تقديراً لجهوده المتميزة في الزراعة الذكية وحماية البيئة وتقليل الانبعاثات الكربونية", 400, 345);
+
+      const today = new Date().toLocaleDateString("ar-EG");
+      ctx.fillStyle = "#555";
+      ctx.font = "bold 16px Cairo, sans-serif";
+      ctx.fillText("تاريخ الإصدار: " + today + "   |   الختم الرسمي: EcoLife Official 🌿", 400, 445);
+    }
+
+    function downloadCert() {
+      const link = document.createElement("a");
+      link.download = "EcoLife_Certificate.png";
+      link.href = document.getElementById("certCanvas").toDataURL();
+      link.click();
+    }
+
+    function printCert() {
+      const win = window.open("");
+      win.document.write('<img src="' + document.getElementById("certCanvas").toDataURL() + '" style="width:100%; max-width:800px;">');
+      win.print();
+    }
+
+    function launchConfetti(count) {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#2e7d32", "#81c784", "#ffb300", "#43a047", "#ffffff"];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 3 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          p.y += p.d;
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    updateDashboard();
+    updateScientificTracker();
+    const celeb = localStorage.getItem("ECOLIFE_CELEBRATE");
+    if (celeb) {
+      launchConfetti(parseInt(celeb, 10));
+      localStorage.removeItem("ECOLIFE_CELEBRATE");
+    }
+        window.addEventListener("pageshow", function () {
+      updateDashboard();
+      updateScientificTracker();
+    });
+    const ecoChallenges = [
+  "افصل شواحن الهواتف غير المستخدمة من الكهرباء طوال اليوم.",
+  "استخدم كوب ماء أثناء غسل الأسنان بدلاً من ترك الصنبور مفتوحاً.",
+  "اجمع ماء غسل الخضروات والفواكه واسقِ به نباتات المنزل.",
+  "استبدل الأكياس البلاستيكية بحقيبة قماشية عند التسوق اليوم.",
+  "افحص الثلاجة واستغل أقدم مكون متبقٍ في تحضير وجبة اليوم.",
+  "أطفئ الأنوار في الغرف غير المستخدمة لمدة 6 ساعات متواصلة.",
+  "اغسل 3 عبوات بلاستيكية أو زجاجية وجهّزها لإعادة التدوير.",
+  "ضع جردلاً أسفل صرف التكييف لجمع الماء المقطر واستخدامه في الري.",
+  "اطحن قشور البيض المغسولة وأضفها لتربة أصص الزرع كسماد كالسيوم.",
+  "انقع قشور الموز في الماء لصنع سماد بوتاسيوم طبيعي للنباتات.",
+  "اضبط درجة حرارة التكييف على 24° مئوية لتوفير الكهرباء.",
+  "افتح الستائر نهاراً واعتمد على ضوء الشمس الطبيعي بدلاً من اللمبات.",
+  "اجمع تفل القهوة وجففه لإضافته كسماد عضوي غني بالنيتروجين.",
+  "لا تشغّل الغسالة الأوتوماتيك اليوم إلا عند اكتمال حمولتها الكاملة.",
+  "استخدم زجاجة مياه قابلة لإعادة الاستخدام بدلاً من شراء زجاجات بلاستيك.",
+  "تفقد صنابير المياه في المنزل وتأكد من عدم وجود أي تسريب أو تنقيط.",
+  "حوّل الخبز الجاف المتبقي إلى بقسماط منزلي أو مقرمشات محمصة بالفرن.",
+  "اقرأ رمز التدوير المطبوع أسفل 3 عبوات منزلية وتأكد من سلامتها.",
+  "امسح أوراق النباتات المنزلية بقطعة قماش مبللة لمساعدتها على التنفس.",
+  "استخدم المكنسة اليدوية لتنظيف الشرفة بدلاً من رش الماء بالخرطوم.",
+  "أعد تدوير برطمان زجاجي فارغ وحوّله لمنظم أقلام أو أصيص زرع.",
+  "قلل وقت الاستحمام دقيقتين فقط لتوفير المياه والطاقة الحرارية.",
+  "افصل فيشة التلفاز والكمبيوتر من الكهرباء قبل النوم لمنع الطاقة الخفية.",
+  "ازرع فصوص ثوم أو بصل أخضر في أصيص صغير على نافذة المطبخ.",
+  "رتب الثلاجة بحيث تكون الأطعمة الأقدم في الأمام لتُستهلك أولاً.",
+  "اصنع رذاذ ثوم أو قرفة طبيعي لحماية نباتاتك بدلاً من المبيدات الكيميائية.",
+  "تبرع أو أعد استخدام قطعة ملابس قديمة بدلاً من التخلص منها.",
+  "استخدم وجهي الورقة للكتابة أو الطباعة لتقليل استهلاك الورق.",
+  "شارك شهادة إنجازك البيئي من EcoLife مع صديق لتشجيعه على المشاركة.",
+  "راجع لوحة الأثر البيئي الخاصة بك واحتفل بإنجازك في خفض الكربون!"
+];
+
+const todayKey = new Date().toDateString();
+const dayIdx = new Date().getDate() % ecoChallenges.length;
+const chTextEl = document.getElementById("dailyChallengeText");
+const chBtnEl = document.getElementById("btnDailyChallenge");
+
+if (chTextEl) {
+  chTextEl.textContent = "🎯 تحدي اليوم: " + ecoChallenges[dayIdx];
+}
+
+if (chBtnEl && localStorage.getItem("ECOLIFE_CHALLENGE_DONE") === todayKey) {
+  chBtnEl.textContent = "🏆 تم إنجاز تحدي اليوم!";
+  chBtnEl.style.background = "#2e7d32";
+  chBtnEl.disabled = true;
+}
+
+function completeDailyChallenge() {
+  if (localStorage.getItem("ECOLIFE_CHALLENGE_DONE") === todayKey) return;
+  localStorage.setItem("ECOLIFE_CHALLENGE_DONE", todayKey);
+
+  const pts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10) + 3;
+  localStorage.setItem("ECOLIFE_POINTS", pts);
+
+  if (typeof updateScientificTracker === "function") updateScientificTracker();
+  if (typeof updateDashboard === "function") updateDashboard();
+  if (typeof playEcoSound === "function") playEcoSound();
+
+  if (chBtnEl) {
+    chBtnEl.textContent = "🏆 تم إنجاز تحدي اليوم!";
+    chBtnEl.style.background = "#2e7d32";
+    chBtnEl.disabled = true;
+  }
+  alert("🎉 رائع! أتممت التحدي الأخضر اليومي وحصلت على +3 نقاط خضراء!");
+}
+  </script>
+<script src="daily-tips.js"></script>
+</body>
+</html>

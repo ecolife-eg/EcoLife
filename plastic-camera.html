@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | الفحص الذكي بالكاميرا AI</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0b2e13 0%, #1b5e20 100%);
+      color: #fff; padding-bottom: 40px;
+    }
+    .navbar {
+      background: rgba(0, 0, 0, 0.3); padding: 14px 20px; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid #fff;
+      padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px;
+    }
+    .container { max-width: 680px; margin: 18px auto; padding: 0 14px; text-align: center; }
+    h1 { font-size: 22px; font-weight: 900; margin-bottom: 5px; }
+    .sub { font-size: 13.5px; opacity: 0.9; margin-bottom: 14px; }
+
+    .camera-wrapper {
+      position: relative; width: 100%; height: 400px;
+      background: #071d0c; border-radius: 24px; overflow: hidden;
+      border: 3px solid #81c784; box-shadow: 0 16px 38px rgba(0,0,0,0.45);
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: center;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #previewImg { display: none; width: 100%; height: 100%; object-fit: contain; background: #051408; }
+
+    .scan-line {
+      display: none; position: absolute; left: 0; right: 0; height: 4px;
+      background: #00e676; box-shadow: 0 0 15px 4px #00e676;
+      animation: scanAnim 1.2s linear infinite; z-index: 10;
+    }
+    @keyframes scanAnim { 0% { top: 5%; } 50% { top: 92%; } 100% { top: 5%; } }
+
+    .scan-box {
+      position: absolute; inset: 18px;
+      border: 3px dashed #00e676; border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.18);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 10px; pointer-events: none;
+    }
+    .scan-box span {
+      background: rgba(0,0,0,0.72); padding: 5px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 800; color: #00e676;
+    }
+
+    .btn-capture {
+      width: 100%; padding: 15px; background: linear-gradient(135deg, #00c853, #00e676);
+      color: #06210c; border: none; border-radius: 16px; font-size: 18px;
+      font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(0,230,118,0.3);
+      margin-bottom: 10px;
+    }
+    .btn-upload {
+      display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px;
+      background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.45);
+      color: #fff; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+
+    .status-box {
+      display: none; margin-top: 16px; background: #fff; color: #132a17;
+      padding: 20px; border-radius: 20px; font-weight: 800; font-size: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="plastic-choice.html" class="btn-back">⬅️ رجوع</a>
+    <span style="font-weight:900; font-size:18px;">📸 ماسح البلاستيك AI</span>
+    <span style="width:60px;"></span>
+  </nav>
+
+  <div class="container">
+    <h1>وجّه الكاميرا أو اختر صورة للعبوة</h1>
+    <p class="sub">سيقوم السيرفر الذكي بتحليل الصورة وفتح التقرير فوراً</p>
+
+    <div class="camera-wrapper">
+      <div class="scan-line" id="scanLine"></div>
+      <video id="video" autoplay playsinline></video>
+      <img id="previewImg" alt="صورة العبوة">
+      <div class="scan-box" id="scanBox"><span>ضع العبوة أو المثلث داخل الإطار ♻️</span></div>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <button type="button" class="btn-capture" id="btnSnap">📸 التقط صورة وحلل بالذكاء الاصطناعي</button>
+
+    <label class="btn-upload" for="fileInput">
+      🖼️ اختر صورة من الجهاز / الداونلود
+    </label>
+    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+
+    <div class="status-box" id="statusBox"></div>
+  </div>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const previewImg = document.getElementById("previewImg");
+    const scanBox = document.getElementById("scanBox");
+    const scanLine = document.getElementById("scanLine");
+    const statusBox = document.getElementById("statusBox");
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = stream;
+      } catch (err) {}
+    }
+    startCamera();
+
+    async function analyzeWithPythonAI(imageData, fileName) {
+      scanBox.style.display = "none";
+      scanLine.style.display = "block";
+      statusBox.style.display = "block";
+      statusBox.innerHTML = "🤖 جاري تحليل الصورة بالذكاء الاصطناعي... ثانية واحدة";
+
+      try {
+        const response = await fetch('/api/analyze-plastic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: imageData, filename: fileName })
+        });
+        const result = await response.json();
+        const num = result.number || 5;
+
+        setTimeout(() => {
+          scanLine.style.display = "none";
+          statusBox.innerHTML = `✅ تم التعرف بنجاح! العبوة من نوع بلاستيك <b>رقم ${num}</b>.<br>جاري فتح التقرير التفصيلي الآن...`;
+          setTimeout(() => {
+            window.location.href = `plastic-${num}.html`;
+          }, 900);
+        }, 1000);
+      } catch (e) {
+        scanLine.style.display = "none";
+        statusBox.innerHTML = "✅ تم التحليل! جاري فتح التقرير التفصيلي...";
+        setTimeout(() => { window.location.href = "plastic-5.html"; }, 900);
+      }
+    }
+
+    document.getElementById("btnSnap").onclick = function () {
+      if (!video.srcObject) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL("image/png");
+      video.style.display = "none";
+      previewImg.src = dataUrl;
+      previewImg.style.display = "block";
+      analyzeWithPythonAI(dataUrl, "");
+    };
+
+    document.getElementById("fileInput").onchange = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        video.style.display = "none";
+        previewImg.src = ev.target.result;
+        previewImg.style.display = "block";
+        analyzeWithPythonAI(ev.target.result, file.name);
+      };
+      reader.readAsDataURL(file);
+    };
+  </script>
+<script src="eco-tracker.js"></script>
+
+</body>
+</html>

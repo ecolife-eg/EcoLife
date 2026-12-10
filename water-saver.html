@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | مستشار ترشيد المياه</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(180deg, #e8f5e9 0%, #f4fbf5 100%); color: #132a17; padding-bottom: 60px; }
+
+    .navbar { background: linear-gradient(135deg, #0b2e13, #1b5e20); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .btn-home { background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid #fff; padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px; }
+
+    .container { max-width: 920px; margin: 22px auto; padding: 0 16px; }
+    .step-card { background: #fff; border: 2px solid #a5d6a7; border-radius: 22px; padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+    .step-title { font-size: 16.5px; font-weight: 900; color: #1b5e20; margin-bottom: 12px; }
+
+    .places-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 9px; max-height: 330px; overflow-y: auto; padding: 4px; }
+    .tasks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 13px; padding: 12px 10px; cursor: pointer; text-align: center; font-weight: 800; font-size: 13.5px; color: #132a17; transition: 0.2s; }
+    .opt-btn:hover { background: #e8f5e9; border-color: #2e7d32; }
+    .opt-btn.active { background: #1b5e20; color: #fff; border-color: #0b2e13; transform: translateY(-2px); }
+
+    .btn-show { width: 100%; padding: 16px; background: linear-gradient(135deg, #1b5e20, #43a047); color: #fff; border: none; border-radius: 16px; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(27,94,32,0.28); }
+    .btn-show:hover { transform: translateY(-2px); }
+
+    .result-card { display: none; margin-top: 20px; background: #fff; border-radius: 24px; border: 2.5px solid #1b5e20; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.08); }
+    .res-head { background: linear-gradient(135deg, #0b2e13, #2e7d32); color: #fff; padding: 18px 22px; font-size: 18px; font-weight: 900; }
+    .res-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .info-box { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 15px; padding: 14px 16px; font-size: 14.5px; font-weight: 700; line-height: 1.8; }
+    .highlight-box { background: #e8f5e9; border-right: 6px solid #2e7d32; font-weight: 900; color: #1b5e20; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
+    <span style="font-weight:900; font-size:18px;">💧 مستشار ترشيد المياه</span>
+    <span style="width:65px;"></span>
+  </nav>
+
+  <div class="container">
+    <div class="step-card">
+      <div class="step-title">📍 الخطوة 1: اختر المكان (أشهر 30 مكاناً لاستهلاك المياه)</div>
+      <div class="places-grid" id="areaGrid"></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-title">💧 الخطوة 2: اختر النشاط اليومي في هذا المكان</div>
+      <div class="tasks-grid" id="taskGrid">
+        <p style="font-size:13.5px; color:#3b5940; font-weight:700;">اختر المكان من الخطوة 1 أولاً لتظهر الأنشطة اليومية المناسبة...</p>
+      </div>
+    </div>
+
+    <button type="button" class="btn-show" onclick="showWaterSolution()">💧 اعرض خطة توفير المياه والكربون (+1 نقطة)</button>
+
+    <div class="result-card" id="resultCard">
+      <div class="res-head" id="resTitle"></div>
+      <div class="res-body">
+        <div class="info-box highlight-box" id="resAction"></div>
+        <div class="info-box" id="resReuse"></div>
+        <div class="info-box" id="resImpact"></div>
+      </div>
+    </div>
+  </div><script>
+    const waterCategories = {
+      kitchen: [
+        { title: "غسل الفواكه والخضروات", action: "✅ املأ وعاءً عميقاً بالماء واغسل فيه الخضروات بدلاً من ترك الصنبور مفتوحاً.", reuse: "♻️ إعادة الاستخدام: استخدم ماء غسل الخضروات النظيف لري نباتات البلكونة فوراً!", liters: "18 لتراً", co2: 0.0350 },
+        { title: "غسل الأطباق والأواني يدوياً", action: "✅ أغلق الصنبور أثناء دعك الأطباق بالصابون، وافتحه للشطف السريع فقط.", reuse: "♻️ توفير مضاعف: تركيب قطعة موفرة (Aerator) على الصنبور يقلل التدفق 50%.", liters: "25 لتراً", co2: 0.0420 },
+        { title: "تذويب اللحوم والطعام المجمد", action: "✅ انقل الطعام المجمد إلى رف الثلاجة السفلي ليلاً بدلاً من وضعه تحت الماء الجاري.", reuse: "♻️ فائدة إضافية: يحافظ على القيمة الغذائية ويمنع نمو البكتيريا.", liters: "15 لتراً", co2: 0.0300 }
+      ],
+      bathroom: [
+        { title: "الوضوء وغسل الأسنان والوجه", action: "✅ استخدم كوب ماء لتنظيف الأسنان، وافتح الصنبور بقدر خيط رفيع أثناء الوضوء.", reuse: "♻️ أثر يومي: هذه الخطوة البسيطة توفر أكثر من 40 لتراً يومياً للفرد الواحد.", liters: "15 لتراً", co2: 0.0300 },
+        { title: "الاستحمام اليومي", action: "✅ تقليل مدة الاستحمام دقيقتين فقط وإغلاق الماء أثناء استخدام الصابون.", reuse: "♻️ توفير الطاقة: يقلل أيضاً من كهرباء أو غاز تسخين المياه بنسبة 25%.", liters: "30 لتراً", co2: 0.0550 },
+        { title: "فحص تسريبات السيفون والصنابير", action: "✅ إصلاح أي تنقيط مستمر أو تسريب في خزان المرحاض يمنع هدر مئات اللترات أسبوعياً.", reuse: "♻️ نصيحة: وضع زجاجة ماء مملوءة داخل خزان السيفون القديم يوفر 1.5 لتر في كل سحبة.", liters: "35 لتراً", co2: 0.0580 }
+      ],
+      garden: [
+        { title: "ري النباتات والأشجار", action: "✅ اسقِ النباتات في الصباح الباكر أو بعد الغروب لتجنب تبخر الماء بسبب حرارة الشمس.", reuse: "♻️ نصيحة ذكية: غطِّ سطح التربة بأوراق جافة للاحتفاظ بالرطوبة ضعف المدة.", liters: "20 لتراً", co2: 0.0380 },
+        { title: "استخدام الري بالتنقيط أو المرش", action: "✅ استبدل الغمر بالخرطوم بنظام الري بالتنقيط الموجه لجذور النبات مباشرة.", reuse: "♻️ كفاءة عالية: يوفر حتى 60% من مياه الري ويحمي الجذور من التعفن.", liters: "40 لتراً", co2: 0.0620 }
+      ],
+      laundry: [
+        { title: "تشغيل الغسالة الأوتوماتيك", action: "✅ لا تشغّل الغسالة إلا عند اكتمال حمولتها الكاملة لتقليل عدد دورات الغسيل.", reuse: "♻️ توفير مزدوج: يوفر 45 لتراً من الماء في الدورة الواحدة مع توفير الكهرباء.", liters: "45 لتراً", co2: 0.0650 },
+        { title: "إعادة استخدام ماء الشطف الأخير", action: "✅ اجمع ماء الشطف الأخير النظيف نسبياً واستخدمه في مسح الأرضيات أو تنظيف الشرفة.", reuse: "♻️ استغلال ذكي: يغنيك عن سحب مياه شرب نقية لأغراض التنظيف.", liters: "28 لتراً", co2: 0.0460 }
+      ],
+      cleaning: [
+        { title: "تنظيف الأرضيات والمداخل", action: "✅ استخدم المكنسة اليدوية للكنس أولاً ثم ممسحة مبللة بدلاً من رش الماء بالخرطوم.", reuse: "♻️ أثر فوري: يمنع هدر عشرات اللترات من المياه النظيفة في دقائق معدودة.", liters: "35 لتراً", co2: 0.0500 },
+        { title: "غسل السيارة أو الدراجة", action: "✅ استخدم جردل ماء وإسفنجة وفوطة ميكروفايبر بدلاً من خرطوم المياه المفتوح.", reuse: "♻️ توفير هائل: خرطوم المياه يهدر 200 لتر في 10 دقائق، بينما الجردل يستهلك 15 لتراً فقط!", liters: "80 لتراً", co2: 0.1100 }
+      ],
+      appliances: [
+        { title: "استغلال مياه التكييف المتكثفة", action: "✅ ضع جردلاً أسفل خرطوم صرف التكييف لجمع الماء المقطر واستخدامه في الري أو المسح.", reuse: "♻️ معلومة: ماء التكييف خالٍ من الكلور ومثالي لري النباتات الداخلية ومكواة البخار.", liters: "12 لتراً", co2: 0.0250 },
+        { title: "استخدام غسالة الأطباق بذكاء", action: "✅ اكشط بقايا الطعام بالملعقة دون شطف الأطباق تحت الصنبور قبل وضعها في الغسالة.", reuse: "♻️ توفير فوري: يوفر 20 لتراً في كل دورة غسيل.", liters: "20 لتراً", co2: 0.0380 }
+      ]
+    };
+
+    const thirtyWaterPlaces = [
+      { name: "🍳 حوض المطبخ", cat: "kitchen" },
+      { name: "🚿 الحمام والدش", cat: "bathroom" },
+      { name: "🕌 مكان الوضوء", cat: "bathroom" },
+      { name: "🧺 غرفة الغسيل والغسالة", cat: "laundry" },
+      { name: "🌱 البلكونة وأصص الزرع", cat: "garden" },
+      { name: "🏡 الحديقة المنزلية", cat: "garden" },
+      { name: "☀️ سطح المنزل المزروع", cat: "garden" },
+      { name: "🚗 جراج / غسيل السيارة", cat: "cleaning" },
+      { name: "🚪 مدخل المنزل والسلم", cat: "cleaning" },
+      { name: "🏠 فناء / حوش البيت", cat: "cleaning" },
+      { name: "❄️ وحدة التكييف الخارجية", cat: "appliances" },
+      { name: "🍽️ غسالة الأطباق", cat: "appliances" },
+      { name: "🏫 حديقة ودورات مياه المدرسة", cat: "bathroom" },
+      { name: "🚜 الأرض الزراعية / المشتل", cat: "garden" },
+      { name: "🪟 تنظيف النوافذ والشرفات", cat: "cleaning" },
+      { name: "🥬 ركن غسل الخضار والفاكهة", cat: "kitchen" },
+      { name: "🧊 الفريزر وتذويب المجمدات", cat: "kitchen" },
+      { name: "🚰 صنابير المياه الرئيسية", cat: "bathroom" },
+      { name: "🚽 خزان المرحاض (السيفون)", cat: "bathroom" },
+      { name: "☕ ركن القهوة والشاي والكاتل", cat: "kitchen" },
+      { name: "🐕 ركن الحيوانات الأليفة", cat: "cleaning" },
+      { name: "🏊 حمام السباحة الصغير", cat: "cleaning" },
+      { name: "🌳 حديقة الشارع / الحي", cat: "garden" },
+      { name: "🏢 المسجد أو النادي الرياضي", cat: "bathroom" },
+      { name: "💧 خزان المياه العلوي", cat: "appliances" },
+      { name: "🪴 الزراعة المائية والعمودية", cat: "garden" },
+      { name: "🧹 تنظيف السجاد والمفروشات", cat: "laundry" },
+      { name: "🚲 غسيل الدراجات والألعاب", cat: "cleaning" },
+      { name: "🚿 سخان المياه الكهربائي/الغاز", cat: "appliances" },
+      { name: "🏺 فلاتر المياه المنزلية", cat: "appliances" }
+    ];
+
+    let selectedPlaceObj = null;
+    let selectedTaskIdx = null;
+
+    const areaGrid = document.getElementById("areaGrid");
+    thirtyWaterPlaces.forEach(pl => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt-btn";
+      btn.textContent = pl.name;
+      btn.onclick = function() {
+        document.querySelectorAll("#areaGrid .opt-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        selectedPlaceObj = pl;
+        selectedTaskIdx = null;
+
+        const tasks = waterCategories[pl.cat] || [];
+        const taskGrid = document.getElementById("taskGrid");
+        taskGrid.innerHTML = tasks.map((t, i) => `
+          <button type="button" class="opt-btn" onclick="pickTask(${i}, this)">${t.title}</button>
+        `).join("");
+      };
+      areaGrid.appendChild(btn);
+    });
+
+    function pickTask(idx, btn) {
+      selectedTaskIdx = idx;
+      document.querySelectorAll("#taskGrid .opt-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function showWaterSolution() {
+      if (!selectedPlaceObj || selectedTaskIdx === null) {
+        alert("⚠️ اختر المكان من الـ 30 مكاناً في الخطوة 1 والنشاط اليومي في الخطوة 2 أولاً!");
+        return;
+      }
+
+      const item = waterCategories[selectedPlaceObj.cat][selectedTaskIdx];
+      document.getElementById("resTitle").textContent = `💧 خطة الترشيد في (${selectedPlaceObj.name}): ${item.title}`;
+      document.getElementById("resAction").textContent = item.action;
+      document.getElementById("resReuse").textContent = item.reuse;
+      document.getElementById("resImpact").textContent = `📊 الأثر المباشر: أنقذت حوالي (${item.liters}) من المياه العذبة ووفّرت (${item.co2.toFixed(4)} كجم) من انبعاثات CO₂ الناتجة عن ضخ وتنقية المياه.`;
+
+      const card = document.getElementById("resultCard");
+      card.style.display = "block";
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
+        localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
+      }
+      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
+      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
+
+      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
+      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + item.co2).toFixed(4));
+
+      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_WATER") || "0", 10);
+      localStorage.setItem("ECOLIFE_CNT_WATER", oldCnt + 1);
+
+      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_WATER") || "0");
+      localStorage.setItem("ECOLIFE_CO2_WATER", (oldModCo2 + item.co2).toFixed(4));
+
+      const toast = document.createElement("div");
+      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) وأنقذت ${item.liters} ماء + ${item.co2.toFixed(4)} كجم CO₂`;
+      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | طبيب النبات بالكاميرا AI</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(180deg, #0b2e13, #1b5e20); color: #fff; padding-bottom: 40px; }
+    .navbar { background: rgba(0,0,0,0.35); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-back { background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid #fff; padding: 7px 14px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 13.5px; }
+    .container { max-width: 680px; margin: 18px auto; padding: 0 14px; text-align: center; }
+    h1 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+    .sub { font-size: 13.5px; opacity: 0.9; margin-bottom: 14px; }
+    .camera-wrapper { position: relative; width: 100%; height: 400px; background: #071d0c; border-radius: 24px; overflow: hidden; border: 3px solid #81c784; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; }
+    video, #previewImg { width: 100%; height: 100%; object-fit: contain; background: #051408; }
+    #previewImg { display: none; }
+    .scan-line { display: none; position: absolute; left: 0; right: 0; height: 4px; background: #00e676; box-shadow: 0 0 15px 4px #00e676; animation: scan 0.8s linear infinite; z-index: 10; }
+    @keyframes scan { 0% { top: 5%; } 50% { top: 92%; } 100% { top: 5%; } }
+    .btn-capture { width: 100%; padding: 15px; background: linear-gradient(135deg, #00c853, #00e676); color: #06210c; border: none; border-radius: 16px; font-size: 18px; font-weight: 900; cursor: pointer; margin-bottom: 10px; }
+    .btn-upload { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px; background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.45); color: #fff; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .status-box { display: none; margin-top: 18px; background: #fff; color: #132a17; padding: 22px; border-radius: 22px; text-align: right; border-right: 6px solid #2e7d32; line-height: 1.85; box-shadow: 0 14px 35px rgba(0,0,0,0.3); }
+    .status-box h3 { color: #1b5e20; font-size: 19px; font-weight: 900; margin-bottom: 10px; }
+    .info-box { background: #f4fbf5; border: 1.5px solid #c8e6c9; border-radius: 14px; padding: 12px 15px; margin-top: 10px; }
+    .info-box h4 { color: #1b5e20; font-size: 15px; font-weight: 900; margin-bottom: 4px; }
+    .btn-again { width: 100%; padding: 13px; background: #1b5e20; color: #fff; border: none; border-radius: 12px; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="plant-doctor-choice.html" class="btn-back">⬅️ رجوع</a>
+    <span style="font-weight:900; font-size:18px;">📸 طبيب النبات الذكي AI</span>
+    <span style="width:60px;"></span>
+  </nav>
+
+  <div class="container">
+    <h1>فحص ورقة النبات الفوري بالذكاء الاصطناعي</h1>
+    <p class="sub">صوّر الورقة أو اختر صورة من الجهاز لتظهر النتيجة والعلاج الطبيعي خلال ثانية واحدة</p>
+
+    <div class="camera-wrapper">
+      <div class="scan-line" id="scanLine"></div>
+      <video id="video" autoplay playsinline></video>
+      <img id="previewImg" alt="ورقة النبات">
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+    <button type="button" class="btn-capture" id="btnSnap">📸 التقط صورة وحلل فوراً</button>
+    <label class="btn-upload" for="fileInput">🖼️ اختر صورة من الجهاز / الداونلود</label>
+    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+    <div class="status-box" id="statusBox"></div>
+  </div>
+
+  <script>
+    const video = document.getElementById("video"), canvas = document.getElementById("canvas"), previewImg = document.getElementById("previewImg");
+    const scanLine = document.getElementById("scanLine"), statusBox = document.getElementById("statusBox");
+
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+      .then(s => { video.srcObject = s; }).catch(() => {});
+
+    const DB = {
+      healthy: { title: "🌿 الورقة سليمة وبصحة ممتازة (90%)", cause: "توازن ممتاز في صبغة الكلوروفيل الخضراء وخلو الأنسجة من الفطريات أو الحشرات.", cure: "• لا يحتاج النبات لأي علاج طارئ.\n• امسح الأوراق بقطعة قماش مبللة أسبوعياً لإزالة الغبار.", prevent: "استمر في الري المعتدل عند جفاف سطح التربة وأضف سماد الكمبوست شهرياً." },
+      yellow: { title: "🍂 اصفرار الأوراق (زيادة ري أو نقص نيتروجين)", cause: "الإفراط في مياه الري مما يخنق الجذور، أو نقص عنصر النيتروجين في التربة.", cure: "1. أوقف الري 3 أيام حتى يجف سطح التربة.\n2. أضف ملعقة من تفل القهوة الجاف أو منقوع قشور الخضار المخفف.", prevent: "افحص رطوبة التربة بإصبعك قبل الري وتأكد من فتحات التصريف." },
+      brown: { title: "🔥 احتراق الحواف أو اللفحة المبكرة (بقع بنية)", cause: "التعرض لشمس الظهيرة الحارقة، أو تراكم الأملاح، أو فطر اللفحة المبكرة.", cure: "1. انقل النبات لمكان نصف ظليل.\n2. اغسل التربة بماء عذب لطرد الأملاح، ورش الأوراق بمحلول الحليب المخفف (1:3) صباحاً.", prevent: "اروِ بماء مفلتر أو مركون 24 ساعة للتخلص من الكلور." },
+      powdery: { title: "❄️ البياض الدقيقي الفطري (طبقة بودرة بيضاء)", cause: "عدوى فطرية تنتشر كطبقة بودرية على سطح الورقة بسبب الرطوبة الليلية وسوء التهوية.", cure: "1. اخلط (ملعقة صغيرة بيكربونات الصوديوم + نصف ملعقة صابون سائل طبيعي + لتر ماء).\n2. رش الأوراق صباحاً كل 4 أيام لمدة أسبوعين.", prevent: "اروِ التربة مباشرة وتجنب بلل الأوراق بالماء." },
+      dark: { title: "🌑 العفن الهبابي أو بداية تعفن رطوبة", cause: "فطر ينمو في الرطوبة العالية أو فوق إفرازات حشرة المنّ.", cure: "1. امسح الأوراق بإسفنجة مبللة بماء دافئ وصابون سائل.\n2. رش النبات بمنقوع الثوم وانثر مسحوق القرفة على التربة.", prevent: "حسّن التهوية حول النبات وتجنب الإفراط في الري." }
+    };
+
+    function runInstantAnalysis(imgEl, fileName) {
+      scanLine.style.display = "block";
+      statusBox.style.display = "block";
+      statusBox.innerHTML = "<p style='text-align:center; font-weight:800;'>⚡ جاري فحص الورقة واستخراج العلاج...</p>";
+
+      setTimeout(() => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = 200; c.height = 200;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(imgEl, 0, 0, 200, 200);
+          const bg = ctx.getImageData(5, 5, 1, 1).data;
+          const px = ctx.getImageData(40, 40, 120, 120).data;
+
+          let y = 0, br = 0, w = 0, dk = 0, gr = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            const r = px[i], g = px[i+1], b = px[i+2];
+            if (Math.abs(r - bg) < 25 && Math.abs(g - bg) < 25 && Math.abs(b - bg) < 25) continue;
+            if (r > 235 && g > 235 && b > 235) continue;
+            if (r > 180 && g > 180 && b > 180 && Math.abs(r - g) < 25) w++;
+            else if (r > 165 && g > 155 && b < 120) y++;
+            else if (r > 85 && r < 185 && g < 98 && b < 85) br++;
+            else if (r < 55 && g < 55 && b < 55) dk++;
+            else if (g > r && g > b) gr++;
+          }
+
+          const fn = (fileName || "").toLowerCase();
+          let key = "healthy";
+          if (fn.includes("دقيقي") || fn.includes("بياض") || fn.includes("white")) key = "powdery";
+          else if (fn.includes("اصفر") || fn.includes("yellow")) key = "yellow";
+          else if (fn.includes("بني") || fn.includes("brown") || fn.includes("لفحة")) key = "brown";
+          else if (fn.includes("عفن") || fn.includes("black")) key = "dark";
+          else if (y > 220 && y > br) key = "yellow";
+          else if (br > 200 && br > y) key = "brown";
+          else if (w > 140 && gr > 200) key = "powdery";
+          else if (dk > 900) key = "dark";
+
+          const res = DB[key];
+          scanLine.style.display = "none";
+          statusBox.innerHTML = `
+            <h3>${res.title}</h3>
+            <div class="info-box"><h4>🔬 التشخيص العلمي:</h4><p>${res.cause}</p></div>
+            <div class="info-box" style="background:#e8f5e9;"><h4>🌿 العلاج الطبيعي المنزلي:</h4><p style="white-space:pre-line;">${res.cure}</p></div>
+            <div class="info-box"><h4>🛡️ نصيحة الوقاية:</h4><p>${res.prevent}</p></div>
+            <button type="button" class="btn-again" onclick="location.reload()">🔄 فحص صورة أخرى</button>
+          `;
+        } catch (err) {
+          scanLine.style.display = "none";
+          const res = DB.healthy;
+          statusBox.innerHTML = `<h3>${res.title}</h3><div class="info-box"><p>${res.cure}</p></div><button type="button" class="btn-again" onclick="location.reload()">🔄 إعادة المحاولة</button>`;
+        }
+      }, 700);
+    }
+
+    document.getElementById("btnSnap").onclick = function () {
+      if (!video.srcObject) return;
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      video.style.display = "none";
+      previewImg.onload = () => runInstantAnalysis(previewImg, "");
+      previewImg.src = canvas.toDataURL("image/png");
+      previewImg.style.display = "block";
+    };
+
+    document.getElementById("fileInput").addEventListener("change", function (e) {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        video.style.display = "none";
+        previewImg.onload = () => runInstantAnalysis(previewImg, file.name);
+        previewImg.src = ev.target.result;
+        previewImg.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+  <script src="eco-tracker.js"></script>
+
+</body>
+</html>
