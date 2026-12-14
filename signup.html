@@ -22,16 +22,17 @@
 <body>
   <div class="card">
     <h1>🌱 إنشاء حساب في EcoLife</h1>
-    <p class="sub">سجّل بياناتك لبدء رحلتك البيئية</p>
+    <p class="sub">أنشئ حسابك ثم سجل الدخول للبدء</p>
     <form id="signupForm">
       <div class="group"><label>الاسم الكامل</label><input type="text" id="name" required></div>
       <div class="group"><label>البريد الإلكتروني</label><input type="email" id="email" required></div>
       <div class="group"><label>رقم الهاتف</label><input type="tel" id="phone" required></div>
       <div class="group"><label>كلمة المرور</label><input type="password" id="password" required></div>
-      <button type="submit">إنشاء الحساب والدخول</button>
+      <button type="submit">إنشاء الحساب</button>
     </form>
     <div class="links">لديك حساب بالفعل؟ <a href="index.html">تسجيل الدخول</a></div>
   </div>
+
   <script src="ecolife-core.js"></script>
   <script>
     document.getElementById("signupForm").addEventListener("submit", function(e) {
@@ -42,8 +43,14 @@
         document.getElementById("phone").value,
         document.getElementById("password").value
       );
-      if (res.ok) window.location.replace("home.html");
-      else alert(res.msg);
+      if (res.ok) {
+        // مسح الجلسة التلقائية ليتم تحويلك لصفحة تسجيل الدخول أولاً كما طلبت
+        localStorage.removeItem(EcoCore.CURRENT_KEY);
+        alert("تم إنشاء الحساب بنجاح! سجل دخولك الآن.");
+        window.location.replace("index.html");
+      } else {
+        alert(res.msg);
+      }
     });
   </script>
 </body>
