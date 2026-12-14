@@ -1,43 +1,59 @@
 const EcoCore = {
   DB_KEY: "ECOLIFE_USERS_DB",
   CURRENT_KEY: "ECOLIFE_CURRENT_USER",
+  EMAIL_KEY: "ECOLIFE_USER_EMAIL",
+  PHONE_KEY: "ECOLIFE_USER_PHONE",
+  NAME_KEY: "ECOLIFE_USER_NAME",
   THEME_KEY: "ECOLIFE_DARK_MODE",
 
   getUsers() {
     return JSON.parse(localStorage.getItem(this.DB_KEY) || "[]");
   },
+
   saveUsers(users) {
     localStorage.setItem(this.DB_KEY, JSON.stringify(users));
   },
+
   getCurrentUser() {
     return JSON.parse(localStorage.getItem(this.CURRENT_KEY) || "null");
   },
 
+  // حفظ البيانات في كل المفاتيح التي يقرأها home.html
+  syncUserSession(user) {
+    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(user));
+    localStorage.setItem(this.EMAIL_KEY, user.email);
+    localStorage.setItem(this.PHONE_KEY, user.phone || "غير مسجل");
+    localStorage.setItem(this.NAME_KEY, user.name || "");
+  },
+
+  // 1. إنشاء حساب جديد
   register(name, email, phone, password) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = (phone || "").trim();
     const cleanPass = password.trim();
 
-    if (!name.trim() || !cleanEmail || !cleanPass) {
+    if (!name.trim() || !cleanEmail || !cleanPhone || !cleanPass) {
       return { ok: false, msg: "يرجى ملء جميع الخانات!" };
     }
     if (users.some(u => u.email.trim().toLowerCase() === cleanEmail)) {
-      return { ok: false, msg: "هذا البريد الإلكتروني مسجل من قبل! يرجى تسجيل الدخول أو استخدام بريد آخر." };
+      return { ok: false, msg: "هذا البريد الإلكتروني مسجل من قبل! يرجى تسجيل الدخول." };
     }
 
     const newUser = {
       name: name.trim(),
       email: cleanEmail,
-      phone: (phone || "").trim(),
+      phone: cleanPhone,
       password: cleanPass
     };
 
     users.push(newUser);
     this.saveUsers(users);
-    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(newUser));
+    this.syncUserSession(newUser);
     return { ok: true, user: newUser };
   },
 
+  // 2. تسجيل الدخول
   login(email, password) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
@@ -48,16 +64,14 @@ const EcoCore = {
     );
 
     if (!user) {
-      return {
-        ok: false,
-        msg: "البريد الإلكتروني أو كلمة المرور غير صحيحة! تأكد من البيانات أو أنشئ حساباً جديداً."
-      };
+      return { ok: false, msg: "البريد الإلكتروني أو كلمة المرور غير صحيحة!" };
     }
 
-    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(user));
+    this.syncUserSession(user);
     return { ok: true, user };
   },
 
+  // 3. تغيير كلمة المرور
   resetPassword(email, newPassword) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
@@ -73,11 +87,16 @@ const EcoCore = {
     return { ok: true, msg: "تم تغيير كلمة المرور بنجاح!" };
   },
 
+  // 4. تسجيل الخروج
   logout() {
     localStorage.removeItem(this.CURRENT_KEY);
+    localStorage.removeItem(this.EMAIL_KEY);
+    localStorage.removeItem(this.PHONE_KEY);
+    localStorage.removeItem(this.NAME_KEY);
     window.location.replace("index.html");
   },
 
+  // 5. توحيد الوضع الليلي في كل الصفحات
   applyTheme() {
     const isDark = localStorage.getItem(this.THEME_KEY) === "true";
     let darkStyle = document.getElementById("ecolife-global-dark");
@@ -107,29 +126,31 @@ const EcoCore = {
     }
   },
 
-  // إخفاء البريد والهاتف والنقاط الخضراء من نافذة الإعدادات وإبقاء إعادة الضبط وتسجيل الخروج فقط
-  cleanSettingsModal() {
-    const targetPhrases = [
-      "البريد الإلكتروني",
-      "صديق البيئة",
-      "رقم الهاتف",
-      "غير مسجل",
-      "النقاط الخضراء",
-      "نقطة خضراء",
-      "توفير الكربون",
-      "825",
-      "450 من 1000"
-    ];
+  // 6. إظهار البريد والهاتف الحقيقيين في الإعدادات وإخفاء أرقام توفير الكربون الزائدة فقط
+  syncSettingsAndCleanUI() {
+    const user = this.getCurrentUser();
+    if (user) {
+      this.syncUserSession(user);
+    }
 
-    // البحث داخل نوافذ الإعدادات أو أي صف يعرض هذه النصوص وإخفاؤه فوراً
-    document.querySelectorAll("div, p, li, tr, span").forEach(el => {
-      // استثناء الأزرار حتى لا نُخفي زر إعادة الضبط أو تسجيل الخروج
-      if (el.tagName === "BUTTON" || el.querySelector("button")) return;
+    const emailVal = localStorage.getItem(this.EMAIL_KEY);
+    const phoneVal = localStorage.getItem(this.PHONE_KEY);
 
-      const text = el.textContent.trim();
-      if (text.length > 0 && text.length < 70) {
-        if (targetPhrases.some(phrase => text.includes(phrase))) {
-          el.style.setProperty("display", "none", "important");
+    document.querySelectorAll("div, span, p, li, b, strong, small, td").forEach(el => {
+      if (el.children.length === 0) {
+        const txt = el.textContent.trim();
+
+        // استبدال النصوص الافتراضية بالبريد والهاتف الحقيقيين
+        if (emailVal && (txt === "صديق البيئة" || txt === "user@ecolife.com")) {
+          el.textContent = emailVal;
+        }
+        if (phoneVal && (txt === "غير مسجل" || txt === "لم يُسجل")) {
+          el.textContent = phoneVal;
+        }
+
+        // إخفاء أرقام توفير الكربون داخل الأقسام مع بقاء النقاط الخضراء
+        if (/كجم\s*CO2/i.test(txt) || /كيلو\s*جرام/.test(txt) || /توفير\s*الكربون/.test(txt) || /825/.test(txt)) {
+          el.style.display = "none";
         }
       }
     });
@@ -138,15 +159,15 @@ const EcoCore = {
 
 document.addEventListener("DOMContentLoaded", () => {
   EcoCore.applyTheme();
-  EcoCore.cleanSettingsModal();
+  EcoCore.syncSettingsAndCleanUI();
 
-  // مراقب ذكي يمسح تلك الصفوف فوراً في نفس اللحظة التي تفتح فيها نافذة الإعدادات
+  // التأكد من تحديث الإعدادات عند فتح نافذة الإعدادات
   const observer = new MutationObserver(() => {
-    EcoCore.cleanSettingsModal();
+    EcoCore.syncSettingsAndCleanUI();
   });
   observer.observe(document.body, { childList: true, subtree: true, attributes: true });
 
-  // ربط أزرار تسجيل الخروج بدالة الخروج الموحدة
+  // ربط زر تسجيل الخروج
   document.querySelectorAll("button, a").forEach(btn => {
     if (btn.textContent.includes("تسجيل الخروج") || btn.textContent.includes("خروج")) {
       btn.addEventListener("click", (e) => {
