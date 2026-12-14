@@ -10,23 +10,11 @@
     body { min-height: 100vh; background: linear-gradient(135deg, #1b5e20, #4caf50); display: flex; align-items: center; justify-content: center; padding: 20px; }
     .card { background: #fff; width: 100%; max-width: 420px; border-radius: 24px; padding: 30px 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
     h1 { color: #1b5e20; text-align: center; font-size: 26px; margin-bottom: 6px; }
-    p.sub { color: #555; text-align: center; font-size: 14px; margin-bottom: 18px; }
-    .error-box {
-      display: none;
-      background: #ffebee;
-      color: #c62828 !important;
-      border: 2px solid #ef5350;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      text-align: center;
-      line-height: 1.6;
-    }
+    p.sub { color: #555; text-align: center; font-size: 14px; margin-bottom: 20px; }
     .group { margin-bottom: 15px; }
     label { display: block; font-weight: 700; color: #1b5e20; margin-bottom: 5px; font-size: 14px; }
     input { width: 100%; padding: 12px 14px; border: 2px solid #c8e6c9; border-radius: 12px; font-size: 15px; outline: none; }
+    input:focus { border-color: #2e7d32; }
     button { width: 100%; padding: 13px; background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 8px; }
     .links { text-align: center; margin-top: 16px; font-size: 14px; line-height: 2; }
     .links a { color: #1b5e20; font-weight: 700; text-decoration: none; }
@@ -35,10 +23,7 @@
 <body>
   <div class="card">
     <h1>🌍 منصة EcoLife</h1>
-    <p class="sub">سجّل دخولك بحسابك الشخصي المسجل على جهازك</p>
-    
-    <div id="errorBox" class="error-box"></div>
-
+    <p class="sub">سجّل دخولك لبدء رحلتك البيئية</p>
     <form id="loginForm" autocomplete="off">
       <div class="group">
         <label>البريد الإلكتروني</label>
@@ -56,9 +41,18 @@
     </div>
   </div>
 
-  <script src="ecolife-core.js"></script>
   <script>
-    if (EcoCore.getCurrentUser()) window.location.replace("home.html");
+    // إنشاء بصمة فريدة للمتصفح لمنع دخول شخصين بنفس الحساب
+    let deviceId = localStorage.getItem("ECOLIFE_DEVICE_ID");
+    if (!deviceId) {
+      deviceId = "DEV_" + Math.random().toString(36).substring(2, 12);
+      localStorage.setItem("ECOLIFE_DEVICE_ID", deviceId);
+    }
+
+    // الدخول المباشر إذا كان المستخدم مسجلاً بالفعل
+    if (localStorage.getItem("ECOLIFE_CURRENT_USER")) {
+      window.location.replace("home.html");
+    }
 
     window.addEventListener("load", () => {
       document.getElementById("email").value = "";
@@ -67,20 +61,29 @@
 
     document.getElementById("loginForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      const errorBox = document.getElementById("errorBox");
-      errorBox.style.display = "none";
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value.trim();
+      const users = JSON.parse(localStorage.getItem("ECOLIFE_USERS_DB") || "[]");
 
-      const res = EcoCore.login(
-        document.getElementById("email").value,
-        document.getElementById("password").value
-      );
+      const user = users.find(u => u.email === email && u.password === password);
 
-      if (res.ok) {
-        window.location.replace("home.html");
-      } else {
-        errorBox.textContent = "⚠️ " + res.msg;
-        errorBox.style.display = "block";
+      if (!user) {
+        alert("البيانات غير صحيحة أو الحساب غير موجود! سيتم تحويلك لصفحة إنشاء حساب جديد.");
+        window.location.href = "signup.html";
+        return;
       }
+
+      // منع دخول شخصين بنفس الحساب من جهازين مختلفين
+      if (user.deviceId && user.deviceId !== deviceId) {
+        alert("هذا الحساب مسجل لمستخدم آخر ولا يمكن الدخول به! يرجى إنشاء حسابك الخاص.");
+        window.location.href = "signup.html";
+        return;
+      }
+
+      localStorage.setItem("ECOLIFE_CURRENT_USER", JSON.stringify(user));
+      localStorage.setItem("ECOLIFE_USER_EMAIL", user.email);
+      localStorage.setItem("ECOLIFE_USER_NAME", user.name);
+      window.location.replace("home.html");
     });
   </script>
 </body>

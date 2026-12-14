@@ -115,3 +115,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("span, div, small, p").forEach(el => {
+    if (el.children.length === 0) {
+      const t = el.textContent.trim();
+      if (/^\+\s*\d+/.test(t) || t.includes("نقطة خضراء") || t.includes("توفير") || t.includes("كجم CO2")) {
+        el.style.display = "none";
+      }
+    }
+  });
+});
+
