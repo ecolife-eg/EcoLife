@@ -556,24 +556,13 @@ function completeDailyChallenge() {
 }
   </script>
 <script src="daily-tips.js"></script>
-<script src="ecolife-core.js"></script>
 <script>
-  document.querySelectorAll("button, a, div, span").forEach(el => {
-    if (el.textContent.includes("⚙️") || el.textContent.trim() === "الإعدادات") {
-      el.onclick = function() {
-        document.getElementById("settingsModal").style.display = "flex";
-      };
-    }
-  });
-</script>
-<script>
-  // 1. حماية الصفحة: لو مفيش تسجيل دخول أو المستخدم داس تسجيل خروج يرجعه لـ index.html فوراً
   if (!localStorage.getItem("ECOLIFE_CURRENT_USER")) {
     window.location.replace("index.html");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // 2. حذف أي زرار تسجيل خروج قديم + حذف الإعدادات والوضع الليلي
+    // حذف أي أزرار مكررة أو إعدادات أو وضع ليلي
     document.querySelectorAll("button, a").forEach(el => {
       const t = el.textContent.trim();
       if (
@@ -590,7 +579,7 @@ function completeDailyChallenge() {
       }
     });
 
-    // 3. إضافة زرار واحد بس أحمر لتسجيل الخروج في الشريط العلوي
+    // إضافة زر تسجيل خروج واحد فقط في الشريط العلوي
     const header = document.querySelector("header, .navbar, nav");
     if (header) {
       const logoutBtn = document.createElement("button");
@@ -602,6 +591,20 @@ function completeDailyChallenge() {
       };
       header.appendChild(logoutBtn);
     }
+
+    // إضافة الوصف تحت بطاقة (6. مستشار ترشيد المياه)
+    document.querySelectorAll("h1, h2, h3, h4, div, p, span").forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === "6. مستشار ترشيد المياه") {
+        const card = el.parentElement;
+        if (card && !card.querySelector(".water-desc-added")) {
+          const desc = document.createElement("p");
+          desc.className = "water-desc-added";
+          desc.textContent = "وفّر المياه في منزلك وحديقتك عبر نصائح ذكية وحساب دقيق للكميات الموفرة يومياً.";
+          desc.style.cssText = "font-size:13px; color:#555; margin-top:6px; line-height:1.6;";
+          card.appendChild(desc);
+        }
+      }
+    });
   });
 </script>
 </body>
