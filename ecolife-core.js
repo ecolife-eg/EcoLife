@@ -1,18 +1,7 @@
 const EcoCore = {
   DB_KEY: "ECOLIFE_USERS_DB",
   CURRENT_KEY: "ECOLIFE_CURRENT_USER",
-  DEVICE_KEY: "ECOLIFE_DEVICE_OWNER_ID",
   THEME_KEY: "ECOLIFE_DARK_MODE",
-
-  // إنشاء بصمة فريدة للمتصفح/الجهاز الحالي
-  getDeviceId() {
-    let devId = localStorage.getItem(this.DEVICE_KEY);
-    if (!devId) {
-      devId = "DEV_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now();
-      localStorage.setItem(this.DEVICE_KEY, devId);
-    }
-    return devId;
-  },
 
   getUsers() {
     return JSON.parse(localStorage.getItem(this.DB_KEY) || "[]");
@@ -24,26 +13,24 @@ const EcoCore = {
     return JSON.parse(localStorage.getItem(this.CURRENT_KEY) || "null");
   },
 
-  // 1. إنشاء حساب جديد وربطه حصرياً بصاحب الجهاز الحالي
+  // 1. إنشاء حساب جديد وحفظ الجلسة للدخول التلقائي
   register(name, email, phone, password) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = password.trim();
 
-    if (!name.trim() || !cleanEmail || !phone.trim() || !cleanPass) {
+    if (!name.trim() || !cleanEmail || !cleanPass) {
       return { ok: false, msg: "يرجى ملء جميع الخانات!" };
     }
     if (users.some(u => u.email.trim().toLowerCase() === cleanEmail)) {
-      return { ok: false, msg: "هذا البريد الإلكتروني مسجل من قبل! لا يمكن تكراره، يرجى إنشاء حساب ببريد آخر." };
+      return { ok: false, msg: "هذا البريد الإلكتروني مسجل من قبل! يرجى تسجيل الدخول أو استخدام بريد آخر." };
     }
 
     const newUser = {
       name: name.trim(),
       email: cleanEmail,
-      phone: phone.trim(),
-      password: cleanPass,
-      deviceId: this.getDeviceId(),
-      isActiveSession: true
+      phone: (phone || "").trim(),
+      password: cleanPass
     };
 
     users.push(newUser);
@@ -52,60 +39,36 @@ const EcoCore = {
     return { ok: true, user: newUser };
   },
 
-  // 2. تسجيل الدخول: يسمح لصاحب الحساب فقط، ويمنع أي شخص آخر برسالة حمراء
+  // 2. تسجيل الدخول
   login(email, password) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = password.trim();
-    const currentDevice = this.getDeviceId();
 
-    const userIndex = users.findIndex(
+    const user = users.find(
       u => u.email.trim().toLowerCase() === cleanEmail && String(u.password).trim() === cleanPass
     );
 
-    if (userIndex === -1) {
+    if (!user) {
       return {
         ok: false,
-        msg: "هذا الإيميل أو كلمة المرور غير مسجلين على هذا الجهاز أو تم استخدامهما من قبل! لا يمكن الدخول، يجب إنشاء حساب جديد خاص بك."
+        msg: "البريد الإلكتروني أو كلمة المرور غير صحيحة! تأكد من البيانات أو أنشئ حساباً جديداً."
       };
     }
 
-    const user = users[userIndex];
-
-    // منع الدخول إذا كان الحساب مسجلاً لجهاز آخر أو نشطاً في جلسة أخرى
-    if (user.deviceId && user.deviceId !== currentDevice) {
-      return {
-        ok: false,
-        msg: "هذا الإيميل والباسورد مسجلين قبل كده لمستخدم آخر ولا ينفع الدخول بهما! لازم تعمل إنشاء حساب جديد."
-      };
-    }
-
-    if (user.isActiveSession && !this.getCurrentUser()) {
-      return {
-        ok: false,
-        msg: "هذا الحساب مسجل دخول بالفعل ومستخدم حالياً! لا يمكن دخول شخصين بنفس الحساب، يرجى إنشاء حساب جديد."
-      };
-    }
-
-    users[userIndex].isActiveSession = true;
-    this.saveUsers(users);
-    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(users[userIndex]));
-    return { ok: true, user: users[userIndex] };
+    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(user));
+    return { ok: true, user };
   },
 
-  // 3. تغيير كلمة المرور لصاحب الحساب فقط
+  // 3. تغيير كلمة المرور
   resetPassword(email, newPassword) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = newPassword.trim();
-    const currentDevice = this.getDeviceId();
 
     const idx = users.findIndex(u => u.email.trim().toLowerCase() === cleanEmail);
     if (idx === -1) {
-      return { ok: false, msg: "هذا البريد الإلكتروني غير مسجل على هذا الجهاز!" };
-    }
-    if (users[idx].deviceId && users[idx].deviceId !== currentDevice) {
-      return { ok: false, msg: "لا يمكنك تعديل كلمة مرور حساب يخص مستخدماً آخر!" };
+      return { ok: false, msg: "هذا البريد الإلكتروني غير مسجل!" };
     }
 
     users[idx].password = cleanPass;
@@ -113,17 +76,8 @@ const EcoCore = {
     return { ok: true, msg: "تم تغيير كلمة المرور بنجاح!" };
   },
 
-  // 4. تسجيل الخروج الآمن
+  // 4. تسجيل الخروج
   logout() {
-    const current = this.getCurrentUser();
-    if (current) {
-      const users = this.getUsers();
-      const idx = users.findIndex(u => u.email === current.email);
-      if (idx !== -1) {
-        users[idx].isActiveSession = false;
-        this.saveUsers(users);
-      }
-    }
     localStorage.removeItem(this.CURRENT_KEY);
     window.location.replace("index.html");
   },
@@ -158,21 +112,34 @@ const EcoCore = {
     }
   },
 
-  // 6. تنظيف الواجهة وتحديث الإعدادات
+  // 6. إصلاح الإعدادات (إظهار البريد الحقيقي وحذف رقم الهاتف نهائياً)
   cleanUIAndSyncSettings() {
     const user = this.getCurrentUser();
     const elements = document.querySelectorAll("div, span, p, li, small, b, strong, td, h3, h4");
 
     elements.forEach(el => {
-      if (el.children.length === 0) {
-        const txt = el.textContent.trim();
-        if (user) {
-          if (txt === "صديق البيئة" || txt === "user@ecolife.com") el.textContent = user.email;
-          if (txt === "غير مسجل" || txt === "لم يُسجل") el.textContent = user.phone;
+      const txt = el.textContent.trim();
+
+      // إخفاء صف رقم الهاتف بالكامل من نافذة الإعدادات
+      if (txt.includes("رقم الهاتف") || txt.includes("غير مسجل")) {
+        const parentRow = el.closest(".info-row, .setting-item, .row, p, li, div");
+        if (parentRow && parentRow.textContent.length < 80) {
+          parentRow.style.display = "none";
+        } else {
+          el.style.display = "none";
         }
+      }
+
+      // استبدال كلمة "صديق البيئة" بالبريد الإلكتروني الحقيقي
+      if (user && el.children.length === 0) {
+        if (txt.includes("صديق البيئة") || txt === "user@ecolife.com") {
+          el.textContent = user.email;
+        }
+      }
+
+      // إخفاء أرقام توفير الكربون داخل الأقسام مع الإبقاء على النقاط الخضراء
+      if (el.children.length === 0) {
         const hidePatterns = [
-          /^\+\s*\d+\s*نقطة/,
-          /نقطة خضراء/,
           /كجم\s*CO2/i,
           /كيلو\s*جرام/,
           /توفير\s*الكربون/,
@@ -186,34 +153,30 @@ const EcoCore = {
     });
 
     if (user) {
-      ["userName", "profileName", "settingsUserName"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = user.name;
-      });
-      ["userEmail", "profileEmail", "settingsUserEmail"].forEach(id => {
+      ["userEmail", "profileEmail", "settingsUserEmail", "accountEmail"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = user.email;
-      });
-      ["userPhone", "profilePhone", "settingsUserPhone"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = user.phone;
       });
     }
   }
 };
 
+// مراقب مستمر للتأكد من تحديث الإعدادات فور فتح نافذة الإعدادات
 document.addEventListener("DOMContentLoaded", () => {
   EcoCore.applyTheme();
   EcoCore.cleanUIAndSyncSettings();
 
-  document.querySelectorAll("button, a, div").forEach(btn => {
-    if (btn.children.length === 0 && (btn.textContent.includes("الوضع الليلي") || btn.textContent.includes("الوضع النهاري"))) {
-      btn.addEventListener("click", () => {
-        setTimeout(() => {
-          const isNowDark = document.body.classList.contains("dark-mode") || document.body.classList.contains("dark");
-          localStorage.setItem(EcoCore.THEME_KEY, String(isNowDark));
-          EcoCore.applyTheme();
-        }, 50);
+  // إعادة فحص الإعدادات عند الضغط على أي زر (مثل زر الإعدادات)
+  document.body.addEventListener("click", () => {
+    setTimeout(() => EcoCore.cleanUIAndSyncSettings(), 50);
+  });
+
+  // ربط أزرار تسجيل الخروج بدالة الخروج الموحدة
+  document.querySelectorAll("button, a").forEach(btn => {
+    if (btn.textContent.includes("تسجيل الخروج") || btn.textContent.includes("خروج")) {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        EcoCore.logout();
       });
     }
   });
