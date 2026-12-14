@@ -276,9 +276,6 @@
     history.pushState(null, null, location.href);
     window.onpopstate = function () { history.go(1); };
 
-    const userEmail = localStorage.getItem("ECOLIFE_USER_EMAIL") || "صديق البيئة";
-    const userPhone = localStorage.getItem("ECOLIFE_USER_PHONE") || "غير مسجل";
-    const userName = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail;
     document.getElementById("userGreeting").textContent = "أهلاً بك يا " + userName + " 👋";
 
     if (localStorage.getItem("ECOLIFE_DARK_MODE") === "true") {
