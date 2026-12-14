@@ -557,5 +557,14 @@ function completeDailyChallenge() {
   </script>
 <script src="daily-tips.js"></script>
 <script src="ecolife-core.js"></script>
+<script>
+  document.querySelectorAll("button, a, div, span").forEach(el => {
+    if (el.textContent.includes("⚙️") || el.textContent.trim() === "الإعدادات") {
+      el.onclick = function() {
+        document.getElementById("settingsModal").style.display = "flex";
+      };
+    }
+  });
+</script>
 </body>
 </html>
