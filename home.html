@@ -632,6 +632,19 @@ function completeDailyChallenge() {
       }
     });
   });
-</script>
+    // إخفاء الأرقام الثابتة بجانب أسماء الأقسام في الرئيسية وقائمة الأثر البيئي
+    document.querySelectorAll("span, small, div, p").forEach(el => {
+      if (el.children.length === 0) {
+        const t = el.textContent.trim();
+        if (
+          t.includes("نقطة خضراء") ||
+          t.includes("/ مرة") ||
+          t.includes("تُحتسب النقاط والكربون")
+        ) {
+          el.style.display = "none";
+        }
+      }
+    });
+    </script>
 </body>
 </html>
