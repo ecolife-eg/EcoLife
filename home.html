@@ -567,56 +567,40 @@ function completeDailyChallenge() {
   });
 </script>
 <script>
-  // 1. حماية الصفحة ومنع الرجوع بالسهم بعد تسجيل الخروج
+  // 1. حماية الصفحة: لو مفيش تسجيل دخول أو المستخدم داس تسجيل خروج يرجعه لـ index.html فوراً
   if (!localStorage.getItem("ECOLIFE_CURRENT_USER")) {
     window.location.replace("index.html");
   }
 
-  // 2. حذف أزرار الإعدادات والوضع الليلي وشارات النقاط والتوفير بجانب الأقسام
   document.addEventListener("DOMContentLoaded", () => {
-    // حذف نافذة الإعدادات
-    const settingsModal = document.getElementById("settingsModal");
-    if (settingsModal) settingsModal.remove();
-
-    document.querySelectorAll("button, a, div, span, small").forEach(el => {
-      if (el.children.length === 0) {
-        const txt = el.textContent.trim();
-        // إخفاء زر الإعدادات وزر الوضع الليلي
-        if (
-          txt === "الإعدادات" ||
-          txt.includes("⚙️") ||
-          txt.includes("الوضع الليلي") ||
-          txt.includes("الوضع النهاري") ||
-          txt.includes("🌙") ||
-          txt.includes("☀️")
-        ) {
-          const btn = el.closest("button, a") || el;
-          btn.style.display = "none";
-        }
-        // إخفاء شارات (+1 نقطة خضراء) وأرقام التوفير بجانب الأقسام
-        if (
-          /^\+\s*\d+/.test(txt) ||
-          txt.includes("نقطة خضراء") ||
-          txt.includes("توفير") ||
-          txt.includes("كجم CO2")
-        ) {
-          el.style.display = "none";
-        }
+    // 2. حذف أي زرار تسجيل خروج قديم + حذف الإعدادات والوضع الليلي
+    document.querySelectorAll("button, a").forEach(el => {
+      const t = el.textContent.trim();
+      if (
+        t.includes("تسجيل الخروج") ||
+        t.includes("خروج") ||
+        t === "الإعدادات" ||
+        t.includes("⚙️") ||
+        t.includes("الوضع الليلي") ||
+        t.includes("الوضع النهاري") ||
+        t.includes("🌙") ||
+        t.includes("☀️")
+      ) {
+        el.remove();
       }
     });
 
-    // إضافة زر تسجيل الخروج في الشريط العلوي للخروج الآمن
+    // 3. إضافة زرار واحد بس أحمر لتسجيل الخروج في الشريط العلوي
     const header = document.querySelector("header, .navbar, nav");
-    if (header && !document.getElementById("cleanLogoutBtn")) {
-      const btn = document.createElement("button");
-      btn.id = "cleanLogoutBtn";
-      btn.textContent = "تسجيل الخروج";
-      btn.style.cssText = "background:#c62828;color:#fff;border:none;padding:7px 14px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;font-size:13px;";
-      btn.onclick = () => {
+    if (header) {
+      const logoutBtn = document.createElement("button");
+      logoutBtn.textContent = "تسجيل الخروج";
+      logoutBtn.style.cssText = "background:#d32f2f; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-family:'Cairo',sans-serif; font-weight:800; cursor:pointer; font-size:13px;";
+      logoutBtn.onclick = function() {
         localStorage.removeItem("ECOLIFE_CURRENT_USER");
         window.location.replace("index.html");
       };
-      header.appendChild(btn);
+      header.appendChild(logoutBtn);
     }
   });
 </script>
