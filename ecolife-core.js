@@ -1,102 +1,63 @@
 const EcoCore = {
   DB_KEY: "ECOLIFE_USERS_DB",
   CURRENT_KEY: "ECOLIFE_CURRENT_USER",
-  EMAIL_KEY: "ECOLIFE_USER_EMAIL",
-  PHONE_KEY: "ECOLIFE_USER_PHONE",
-  NAME_KEY: "ECOLIFE_USER_NAME",
   THEME_KEY: "ECOLIFE_DARK_MODE",
 
   getUsers() {
     return JSON.parse(localStorage.getItem(this.DB_KEY) || "[]");
   },
-
   saveUsers(users) {
     localStorage.setItem(this.DB_KEY, JSON.stringify(users));
   },
-
   getCurrentUser() {
     return JSON.parse(localStorage.getItem(this.CURRENT_KEY) || "null");
   },
 
-  // حفظ البيانات في كل المفاتيح التي يقرأها home.html
-  syncUserSession(user) {
-    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(user));
-    localStorage.setItem(this.EMAIL_KEY, user.email);
-    localStorage.setItem(this.PHONE_KEY, user.phone || "غير مسجل");
-    localStorage.setItem(this.NAME_KEY, user.name || "");
-  },
-
-  // 1. إنشاء حساب جديد
   register(name, email, phone, password) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPhone = (phone || "").trim();
     const cleanPass = password.trim();
-
-    if (!name.trim() || !cleanEmail || !cleanPhone || !cleanPass) {
+    if (!name.trim() || !cleanEmail || !cleanPass) {
       return { ok: false, msg: "يرجى ملء جميع الخانات!" };
     }
     if (users.some(u => u.email.trim().toLowerCase() === cleanEmail)) {
-      return { ok: false, msg: "هذا البريد الإلكتروني مسجل من قبل! يرجى تسجيل الدخول." };
+      return { ok: false, msg: "هذا البريد الإلكتروني مسجل من قبل!" };
     }
-
-    const newUser = {
-      name: name.trim(),
-      email: cleanEmail,
-      phone: cleanPhone,
-      password: cleanPass
-    };
-
+    const newUser = { name: name.trim(), email: cleanEmail, phone: (phone || "").trim(), password: cleanPass };
     users.push(newUser);
     this.saveUsers(users);
-    this.syncUserSession(newUser);
+    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(newUser));
     return { ok: true, user: newUser };
   },
 
-  // 2. تسجيل الدخول
   login(email, password) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = password.trim();
-
-    const user = users.find(
-      u => u.email.trim().toLowerCase() === cleanEmail && String(u.password).trim() === cleanPass
-    );
-
+    const user = users.find(u => u.email.trim().toLowerCase() === cleanEmail && String(u.password).trim() === cleanPass);
     if (!user) {
       return { ok: false, msg: "البريد الإلكتروني أو كلمة المرور غير صحيحة!" };
     }
-
-    this.syncUserSession(user);
+    localStorage.setItem(this.CURRENT_KEY, JSON.stringify(user));
     return { ok: true, user };
   },
 
-  // 3. تغيير كلمة المرور
   resetPassword(email, newPassword) {
     const users = this.getUsers();
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPass = newPassword.trim();
-
     const idx = users.findIndex(u => u.email.trim().toLowerCase() === cleanEmail);
-    if (idx === -1) {
-      return { ok: false, msg: "هذا البريد الإلكتروني غير مسجل!" };
-    }
-
-    users[idx].password = cleanPass;
+    if (idx === -1) return { ok: false, msg: "هذا البريد الإلكتروني غير مسجل!" };
+    users[idx].password = newPassword.trim();
     this.saveUsers(users);
     return { ok: true, msg: "تم تغيير كلمة المرور بنجاح!" };
   },
 
-  // 4. تسجيل الخروج
   logout() {
     localStorage.removeItem(this.CURRENT_KEY);
-    localStorage.removeItem(this.EMAIL_KEY);
-    localStorage.removeItem(this.PHONE_KEY);
-    localStorage.removeItem(this.NAME_KEY);
     window.location.replace("index.html");
   },
 
-  // 5. توحيد الوضع الليلي في كل الصفحات
+  // تطبيق الوضع الليلي الموحد على جميع الصفحات
   applyTheme() {
     const isDark = localStorage.getItem(this.THEME_KEY) === "true";
     let darkStyle = document.getElementById("ecolife-global-dark");
@@ -107,16 +68,22 @@ const EcoCore = {
         darkStyle = document.createElement("style");
         darkStyle.id = "ecolife-global-dark";
         darkStyle.textContent = `
-          body, html { background: #0d1f14 !important; color: #e8f5e9 !important; }
-          .card, .hero-box, .cats-card, .faq-item, .modal-content, .settings-box, section, .box, .item-card {
-            background: #142b1d !important; color: #e8f5e9 !important; border-color: #2e7d32 !important;
+          body, html { background: #0b1910 !important; color: #e8f5e9 !important; }
+          .card, .hero-box, .cats-card, .faq-item, .modal-content, section, .box, .item-card, .container, .wrapper {
+            background: #13281b !important; color: #e8f5e9 !important; border-color: #2e7d32 !important;
           }
           input, select, textarea {
-            background: #0d1f14 !important; color: #fff !important; border-color: #388e3c !important;
+            background: #0b1910 !important; color: #ffffff !important; border-color: #4caf50 !important;
           }
-          h1, h2, h3, h4, p, span, label, div, li, a { color: #e8f5e9 !important; }
-          .navbar, header { background: linear-gradient(135deg, #09170e, #12331f) !important; }
-          button, .btn { background-color: #1b5e20 !important; color: #fff !important; }
+          h1, h2, h3, h4, h5, p, span, label, div, li, a, small, strong {
+            color: #e8f5e9 !important;
+          }
+          .navbar, header, nav {
+            background: linear-gradient(135deg, #07120b, #102b1a) !important;
+          }
+          button, .btn {
+            background-color: #1b5e20 !important; color: #ffffff !important; border-color: #4caf50 !important;
+          }
         `;
         document.head.appendChild(darkStyle);
       }
@@ -124,55 +91,32 @@ const EcoCore = {
       document.body.classList.remove("dark-mode", "dark");
       if (darkStyle) darkStyle.remove();
     }
-  },
-
-  // 6. إظهار البريد والهاتف الحقيقيين في الإعدادات وإخفاء أرقام توفير الكربون الزائدة فقط
-  syncSettingsAndCleanUI() {
-    const user = this.getCurrentUser();
-    if (user) {
-      this.syncUserSession(user);
-    }
-
-    const emailVal = localStorage.getItem(this.EMAIL_KEY);
-    const phoneVal = localStorage.getItem(this.PHONE_KEY);
-
-    document.querySelectorAll("div, span, p, li, b, strong, small, td").forEach(el => {
-      if (el.children.length === 0) {
-        const txt = el.textContent.trim();
-
-        // استبدال النصوص الافتراضية بالبريد والهاتف الحقيقيين
-        if (emailVal && (txt === "صديق البيئة" || txt === "user@ecolife.com")) {
-          el.textContent = emailVal;
-        }
-        if (phoneVal && (txt === "غير مسجل" || txt === "لم يُسجل")) {
-          el.textContent = phoneVal;
-        }
-
-        // إخفاء أرقام توفير الكربون داخل الأقسام مع بقاء النقاط الخضراء
-        if (/كجم\s*CO2/i.test(txt) || /كيلو\s*جرام/.test(txt) || /توفير\s*الكربون/.test(txt) || /825/.test(txt)) {
-          el.style.display = "none";
-        }
-      }
-    });
   }
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  // 1. تفعيل الوضع الليلي المحفوظ فوراً
   EcoCore.applyTheme();
-  EcoCore.syncSettingsAndCleanUI();
 
-  // التأكد من تحديث الإعدادات عند فتح نافذة الإعدادات
-  const observer = new MutationObserver(() => {
-    EcoCore.syncSettingsAndCleanUI();
+  // 2. إخفاء زر الإعدادات نهائياً من الشاشة
+  document.querySelectorAll("button, a, div, span").forEach(el => {
+    if (el.children.length === 0) {
+      const t = el.textContent.trim();
+      if (t === "الإعدادات" || t.includes("⚙️")) {
+        const clickable = el.closest("button, a") || el;
+        clickable.style.setProperty("display", "none", "important");
+      }
+    }
   });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true });
 
-  // ربط زر تسجيل الخروج
-  document.querySelectorAll("button, a").forEach(btn => {
-    if (btn.textContent.includes("تسجيل الخروج") || btn.textContent.includes("خروج")) {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        EcoCore.logout();
+  // 3. ربط زر الوضع الليلي ليحفظ الاختيار ويطبقه على كل الصفحات
+  document.querySelectorAll("button, a, div, span").forEach(btn => {
+    if (btn.children.length === 0 && (btn.textContent.includes("الوضع الليلي") || btn.textContent.includes("الوضع النهاري") || btn.textContent.includes("🌙") || btn.textContent.includes("☀️"))) {
+      const targetBtn = btn.closest("button, a") || btn;
+      targetBtn.addEventListener("click", () => {
+        const current = localStorage.getItem(EcoCore.THEME_KEY) === "true";
+        localStorage.setItem(EcoCore.THEME_KEY, String(!current));
+        EcoCore.applyTheme();
       });
     }
   });
