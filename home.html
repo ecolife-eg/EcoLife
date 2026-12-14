@@ -562,7 +562,7 @@ function completeDailyChallenge() {
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // حذف أي أزرار مكررة أو إعدادات أو وضع ليلي
+    // 1. حذف الأزرار الزائدة وإضافة زر تسجيل خروج واحد
     document.querySelectorAll("button, a").forEach(el => {
       const t = el.textContent.trim();
       if (
@@ -579,7 +579,6 @@ function completeDailyChallenge() {
       }
     });
 
-    // إضافة زر تسجيل خروج واحد فقط في الشريط العلوي
     const header = document.querySelector("header, .navbar, nav");
     if (header) {
       const logoutBtn = document.createElement("button");
@@ -592,17 +591,44 @@ function completeDailyChallenge() {
       header.appendChild(logoutBtn);
     }
 
-    // إضافة الوصف تحت بطاقة (6. مستشار ترشيد المياه)
+    // 2. توحيد وصف وخط بطاقة (6. مستشار ترشيد المياه) بنفس تنسيق وسمك خط البطاقات المجاورة
+    const siblingDesc = Array.from(document.querySelectorAll("p, div, span")).find(
+      el => el.children.length === 0 && el.textContent.includes("اصنع أدوات منزلية")
+    );
+
     document.querySelectorAll("h1, h2, h3, h4, div, p, span").forEach(el => {
       if (el.children.length === 0 && el.textContent.trim() === "6. مستشار ترشيد المياه") {
         const card = el.parentElement;
         if (card && !card.querySelector(".water-desc-added")) {
-          const desc = document.createElement("p");
-          desc.className = "water-desc-added";
+          const desc = document.createElement(siblingDesc ? siblingDesc.tagName.toLowerCase() : "p");
+          desc.className = siblingDesc ? siblingDesc.className + " water-desc-added" : "water-desc-added";
           desc.textContent = "وفّر المياه في منزلك وحديقتك عبر نصائح ذكية وحساب دقيق للكميات الموفرة يومياً.";
-          desc.style.cssText = "font-size:13px; color:#555; margin-top:6px; line-height:1.6;";
+          if (siblingDesc) {
+            const st = window.getComputedStyle(siblingDesc);
+            desc.style.fontFamily = st.fontFamily;
+            desc.style.fontSize = st.fontSize;
+            desc.style.fontWeight = st.fontWeight;
+            desc.style.color = st.color;
+            desc.style.lineHeight = st.lineHeight;
+          }
           card.appendChild(desc);
         }
+      }
+    });
+
+    // 3. تشغيل التحدي اليومي المتجدد تلقائياً كل 24 ساعة بدلاً من "جاري التحميل..."
+    const dailyChallenges = [
+      "أغلق صنبور المياه أثناء غسل الأسنان لتوفير 12 لتراً من الماء.",
+      "افصل شواحن الأجهزة غير المستخدمة من الكهرباء طوال اليوم.",
+      "استخدم حقيبة قماشية بدلاً من الأكياس البلاستيكية عند التسوق اليوم.",
+      "استغل بواقي الطعام في وجبة مبتكرة بدلاً من التخلص منها.",
+      "اروِ نباتاتك المنزلية في الصباح الباكر لتقليل تبخر المياه."
+    ];
+    const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % dailyChallenges.length;
+
+    document.querySelectorAll("div, span, p").forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes("جاري التحميل")) {
+        el.textContent = "تحدي اليوم: " + dailyChallenges[dayIndex];
       }
     });
   });

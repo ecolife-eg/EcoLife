@@ -348,6 +348,26 @@
 
     renderCurrentCategory();
   </script>
-<script src="ecolife-core.js"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("h1, h2, h3, h4, p, span, div, small, button").forEach(el => {
+      if (el.children.length === 0) {
+        let txt = el.textContent;
+        if (txt.includes("210") || /\(\s*\d+\s*(سؤال|أسئلة)?\s*\)/.test(txt) || /\d+\s*سؤال/.test(txt)) {
+          // حذف الرقم فقط والإبقاء على اسم القسم إن وجد
+          const cleaned = txt.replace(/210\s*سؤال\s*وجواب/g, "")
+                             .replace(/\(\s*\d+\s*(سؤال|أسئلة)?\s*\)/g, "")
+                             .replace(/\d+\s*سؤال(اً)?/g, "")
+                             .trim();
+          if (cleaned.length > 0) {
+            el.textContent = cleaned;
+          } else {
+            el.style.display = "none";
+          }
+        }
+      }
+    });
+  });
+</script>
 </body>
 </html>
