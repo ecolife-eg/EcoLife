@@ -556,25 +556,18 @@ function completeDailyChallenge() {
 }
   </script>
 <script src="daily-tips.js"></script>
+<script src="eco-tracker.js"></script>
 <script>
+  // 1. حماية الصفحة ومنع الرجوع بالسهم بعد تسجيل الخروج
   if (!localStorage.getItem("ECOLIFE_CURRENT_USER")) {
     window.location.replace("index.html");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // 1. حذف الأزرار الزائدة وإضافة زر تسجيل خروج واحد
+    // 2. زر تسجيل خروج واحد يصفّر النصيحة اليومية لتبدأ من رقم 1 عند الدخول القادم
     document.querySelectorAll("button, a").forEach(el => {
       const t = el.textContent.trim();
-      if (
-        t.includes("تسجيل الخروج") ||
-        t.includes("خروج") ||
-        t === "الإعدادات" ||
-        t.includes("⚙️") ||
-        t.includes("الوضع الليلي") ||
-        t.includes("الوضع النهاري") ||
-        t.includes("🌙") ||
-        t.includes("☀️")
-      ) {
+      if (t.includes("تسجيل الخروج") || t.includes("خروج") || t === "الإعدادات" || t.includes("⚙️") || t.includes("الوضع الليلي") || t.includes("الوضع النهاري")) {
         el.remove();
       }
     });
@@ -586,16 +579,17 @@ function completeDailyChallenge() {
       logoutBtn.style.cssText = "background:#d32f2f; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-family:'Cairo',sans-serif; font-weight:800; cursor:pointer; font-size:13px;";
       logoutBtn.onclick = function() {
         localStorage.removeItem("ECOLIFE_CURRENT_USER");
+        localStorage.removeItem("ECOLIFE_TIP_START_TIME");
+        localStorage.removeItem("ECOLIFE_CURRENT_TIP_INDEX");
         window.location.replace("index.html");
       };
       header.appendChild(logoutBtn);
     }
 
-    // 2. توحيد وصف وخط بطاقة (6. مستشار ترشيد المياه) بنفس تنسيق وسمك خط البطاقات المجاورة
+    // 3. توحيد وصف وخط بطاقة (6. مستشار ترشيد المياه)
     const siblingDesc = Array.from(document.querySelectorAll("p, div, span")).find(
       el => el.children.length === 0 && el.textContent.includes("اصنع أدوات منزلية")
     );
-
     document.querySelectorAll("h1, h2, h3, h4, div, p, span").forEach(el => {
       if (el.children.length === 0 && el.textContent.trim() === "6. مستشار ترشيد المياه") {
         const card = el.parentElement;
@@ -616,35 +610,34 @@ function completeDailyChallenge() {
       }
     });
 
-    // 3. تشغيل التحدي اليومي المتجدد تلقائياً كل 24 ساعة بدلاً من "جاري التحميل..."
-    const dailyChallenges = [
-      "أغلق صنبور المياه أثناء غسل الأسنان لتوفير 12 لتراً من الماء.",
-      "افصل شواحن الأجهزة غير المستخدمة من الكهرباء طوال اليوم.",
-      "استخدم حقيبة قماشية بدلاً من الأكياس البلاستيكية عند التسوق اليوم.",
-      "استغل بواقي الطعام في وجبة مبتكرة بدلاً من التخلص منها.",
-      "اروِ نباتاتك المنزلية في الصباح الباكر لتقليل تبخر المياه."
-    ];
-    const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % dailyChallenges.length;
+    // 4. تشغيل زر وبطاقة تحدي اليوم عند الضغط عليها (+1 نقطة خضراء)
+    document.querySelectorAll("button, a, div, section").forEach(el => {
+      if (el.textContent.includes("تحدي اليوم") && el.textContent.length < 180) {
+        el.style.cursor = "pointer";
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const todayKey = "ECOLIFE_DAILY_DONE_" + new Date().toDateString();
+          if (localStorage.getItem(todayKey)) {
+            alert("✅ لقد أنجزت تحدي اليوم وحصلت على +1 نقطة خضراء! عد غداً لتحدٍّ جديد.");
+            return;
+          }
+          localStorage.setItem(todayKey, "1");
+          if (typeof EcoTracker !== "undefined") {
+            EcoTracker.recordActivity("ECOLIFE_CNT_WATER", "ECOLIFE_CO2_WATER", 0.0500);
+          }
+          alert("🎉 أحسنت! تم إتمام تحدي اليوم وإضافة +1 نقطة خضراء وتوفير 0.0500 كجم من الكربون!");
+        });
+      }
+    });
 
-    document.querySelectorAll("div, span, p").forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes("جاري التحميل")) {
-        el.textContent = "تحدي اليوم: " + dailyChallenges[dayIndex];
+    // 5. تحديث الأثر البيئي ومعادل الأشجار عند فتح القائمة
+    document.body.addEventListener("click", () => {
+      if (typeof EcoTracker !== "undefined") {
+        EcoTracker.syncImpactUI();
+        EcoTracker.cleanStaticBadges();
       }
     });
   });
-    // إخفاء الأرقام الثابتة بجانب أسماء الأقسام في الرئيسية وقائمة الأثر البيئي
-    document.querySelectorAll("span, small, div, p").forEach(el => {
-      if (el.children.length === 0) {
-        const t = el.textContent.trim();
-        if (
-          t.includes("نقطة خضراء") ||
-          t.includes("/ مرة") ||
-          t.includes("تُحتسب النقاط والكربون")
-        ) {
-          el.style.display = "none";
-        }
-      }
-    });
-    </script>
+</script>
 </body>
 </html>
