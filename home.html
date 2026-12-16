@@ -558,83 +558,44 @@ function completeDailyChallenge() {
 <script src="daily-tips.js"></script>
 <script src="eco-tracker.js"></script>
 <script>
-  // 1. حماية الصفحة ومنع الرجوع بالسهم بعد تسجيل الخروج
   if (!localStorage.getItem("ECOLIFE_CURRENT_USER")) {
     window.location.replace("index.html");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // 2. زر تسجيل خروج واحد يصفّر النصيحة اليومية لتبدأ من رقم 1 عند الدخول القادم
+    // 1. إلغاء الوضع الليلي وحذف زر (ليلي / نهاري) وزر الإعدادات نهائياً
+    localStorage.removeItem("ECOLIFE_DARK_MODE");
+    document.body.classList.remove("dark-mode", "dark");
+
     document.querySelectorAll("button, a").forEach(el => {
       const t = el.textContent.trim();
-      if (t.includes("تسجيل الخروج") || t.includes("خروج") || t === "الإعدادات" || t.includes("⚙️") || t.includes("الوضع الليلي") || t.includes("الوضع النهاري")) {
+      if (t.includes("ليلي") || t.includes("نهاري") || t.includes("🌙") || t.includes("☀️") || t === "الإعدادات" || t.includes("⚙️")) {
         el.remove();
       }
     });
 
-    const header = document.querySelector("header, .navbar, nav");
-    if (header) {
-      const logoutBtn = document.createElement("button");
-      logoutBtn.textContent = "تسجيل الخروج";
-      logoutBtn.style.cssText = "background:#d32f2f; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-family:'Cairo',sans-serif; font-weight:800; cursor:pointer; font-size:13px;";
-      logoutBtn.onclick = function() {
-        localStorage.removeItem("ECOLIFE_CURRENT_USER");
-        localStorage.removeItem("ECOLIFE_TIP_START_TIME");
-        localStorage.removeItem("ECOLIFE_CURRENT_TIP_INDEX");
-        window.location.replace("index.html");
-      };
-      header.appendChild(logoutBtn);
-    }
+    // 2. حذف شريط "تحدي اليوم" وزر "أتممت التحدي" بالكامل
+    document.querySelectorAll("div, section, button").forEach(el => {
+      const t = el.textContent.trim();
+      if ((t.includes("تحدي اليوم") || t.includes("أتممت التحدي")) && t.length < 180) {
+        el.remove();
+      }
+    });
 
-    // 3. توحيد وصف وخط بطاقة (6. مستشار ترشيد المياه)
-    const siblingDesc = Array.from(document.querySelectorAll("p, div, span")).find(
-      el => el.children.length === 0 && el.textContent.includes("اصنع أدوات منزلية")
-    );
-    document.querySelectorAll("h1, h2, h3, h4, div, p, span").forEach(el => {
-      if (el.children.length === 0 && el.textContent.trim() === "6. مستشار ترشيد المياه") {
-        const card = el.parentElement;
-        if (card && !card.querySelector(".water-desc-added")) {
-          const desc = document.createElement(siblingDesc ? siblingDesc.tagName.toLowerCase() : "p");
-          desc.className = siblingDesc ? siblingDesc.className + " water-desc-added" : "water-desc-added";
-          desc.textContent = "وفّر المياه في منزلك وحديقتك عبر نصائح ذكية وحساب دقيق للكميات الموفرة يومياً.";
-          if (siblingDesc) {
-            const st = window.getComputedStyle(siblingDesc);
-            desc.style.fontFamily = st.fontFamily;
-            desc.style.fontSize = st.fontSize;
-            desc.style.fontWeight = st.fontWeight;
-            desc.style.color = st.color;
-            desc.style.lineHeight = st.lineHeight;
-          }
-          card.appendChild(desc);
+    // 3. إخفاء شارات النقاط الثابتة أسفل الكروت
+    document.querySelectorAll("span, div, small, p").forEach(el => {
+      if (el.children.length === 0) {
+        const t = el.textContent.trim();
+        if (/^\+\s*\d+\s*نقطة/.test(t) || (t.includes("كجم CO2") && t.includes("|"))) {
+          el.style.display = "none";
         }
       }
     });
 
-    // 4. تشغيل زر وبطاقة تحدي اليوم عند الضغط عليها (+1 نقطة خضراء)
-    document.querySelectorAll("button, a, div, section").forEach(el => {
-      if (el.textContent.includes("تحدي اليوم") && el.textContent.length < 180) {
-        el.style.cursor = "pointer";
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const todayKey = "ECOLIFE_DAILY_DONE_" + new Date().toDateString();
-          if (localStorage.getItem(todayKey)) {
-            alert("✅ لقد أنجزت تحدي اليوم وحصلت على +1 نقطة خضراء! عد غداً لتحدٍّ جديد.");
-            return;
-          }
-          localStorage.setItem(todayKey, "1");
-          if (typeof EcoTracker !== "undefined") {
-            EcoTracker.recordActivity("ECOLIFE_CNT_WATER", "ECOLIFE_CO2_WATER", 0.0500);
-          }
-          alert("🎉 أحسنت! تم إتمام تحدي اليوم وإضافة +1 نقطة خضراء وتوفير 0.0500 كجم من الكربون!");
-        });
-      }
-    });
-
-    // 5. تحديث الأثر البيئي ومعادل الأشجار عند فتح القائمة
+    // 4. تحديث الأثر البيئي ومعادل الأشجار عند فتح القائمة
     document.body.addEventListener("click", () => {
       if (typeof EcoTracker !== "undefined") {
         EcoTracker.syncImpactUI();
-        EcoTracker.cleanStaticBadges();
       }
     });
   });
