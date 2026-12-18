@@ -1,16 +1,40 @@
 const EcoTracker = {
-  // 1. حفظ رابط ورشة التدوير الحقيقي تلقائياً من الصفحة الرئيسية لمنع خطأ 404 نهائياً
-  detectAndSaveCraftUrl() {
+  // 1. تحديد الحساب الحالي لضمان أن كل مستخدم جديد يبدأ من الصفر والحسابات القديمة محفوظة
+  getUserPrefix() {
+    const email = (
+      localStorage.getItem("ECOLIFE_CURRENT_USER") ||
+      localStorage.getItem("userEmail") ||
+      localStorage.getItem("email") ||
+      "guest"
+    ).trim().toLowerCase();
+    return `ECOLIFE_${email}_`;
+  },
+
+  getVal(key, def = "0") {
+    return localStorage.getItem(this.getUserPrefix() + key) ?? def;
+  },
+
+  setVal(key, val) {
+    localStorage.setItem(this.getUserPrefix() + key, val);
+  },
+
+  // 2. التقاط الروابط الحقيقية من الصفحة الرئيسية (خاصة رابط ورشة التدوير لمنع 404)
+  detectRealLinks() {
     document.querySelectorAll("a").forEach(a => {
       const txt = a.textContent || "";
       const href = a.getAttribute("href");
-      if (txt.includes("ورشة التدوير") && href && !href.includes("plastic") && href !== "#") {
+      if (!href || href === "#") return;
+
+      if (txt.includes("ورشة التدوير") && !href.includes("plastic")) {
         localStorage.setItem("ECOLIFE_REAL_CRAFT_URL", href);
+      }
+      if (txt.includes("تسجيل الدخول") || href.includes("login")) {
+        localStorage.setItem("ECOLIFE_LOGIN_URL", href);
       }
     });
   },
 
-  // 2. رسم وتحديث الشريط الأخضر الطويل تحت رصيد النقاط الخضراء
+  // 3. رسم وتحديث الشريط الأخضر الطويل تحت رصيد النقاط الخضراء
   renderGreenProgressBar(pts) {
     let target = 201;
     let prevTarget = 0;
@@ -26,22 +50,20 @@ const EcoTracker = {
       nextGoalText = "وصلت لأعلى رتبة: سفير الاستدامة 🏆";
     }
 
-    // حساب نسبة امتلاء الشريط بدقة (كل نقطة تزيد الشريط فوراً)
-    let pct = pts >= 500 ? 100 : Math.min(100, Math.max(0, ((pts - prevTarget) / (target - prevTarget)) * 100));
+    const pct = pts >= 500 ? 100 : Math.min(100, Math.max(0, ((pts - prevTarget) / (target - prevTarget)) * 100));
 
-    // تحديث نص الهدف القادم
     document.querySelectorAll("div, p, span").forEach(el => {
       if (el.children.length === 0 && el.textContent.includes("الهدف القادم:")) {
         el.textContent = `الهدف القادم: ${nextGoalText}`;
       }
     });
 
-    // إيجاد مكان رصيد النقاط وإضافة/تحديث الشريط الطويل تحته
     document.querySelectorAll("div, p, span").forEach(el => {
       if (el.textContent && el.textContent.includes("رصيد نقاطك الخضراء:")) {
         const parent = el.parentElement || el;
-        // إخفاء أي شريط قديم مكرر
-        parent.querySelectorAll("progress, .old-bar").forEach(old => old.style.display = "none");
+        parent.querySelectorAll("progress, .progress, .progress-bar").forEach(old => {
+          if (old.id !== "ecoLongGreenBarWrap") old.style.display = "none";
+        });
 
         let barWrap = document.getElementById("ecoLongGreenBarWrap");
         if (!barWrap) {
@@ -57,24 +79,33 @@ const EcoTracker = {
     });
   },
 
-  // 3. إخفاء النصوص الثابتة (+0.0825 كجم / مرة) من قائمة الأثر البيئي
-  cleanStaticPerUseLabels() {
-    document.querySelectorAll("div, span, p, small").forEach(el => {
+  // 4. تنظيف نافذة الأثر البيئي: إخفاء جملة "يعادل كم شتلة/شجرة" والنصوص الثابتة "/ مرة"
+  cleanImpactModalLabels() {
+    document.querySelectorAll("div, span, p, small, h1, h2, h3").forEach(el => {
       if (el.children.length === 0) {
         const txt = el.textContent.trim();
-        if (txt.includes("/ مرة") || txt === "توفير المياه والكربون") {
+        if (
+          txt.includes("/ مرة") ||
+          txt === "توفير المياه والكربون" ||
+          txt.includes("يعادل:") ||
+          txt.includes("يعادل زراعة") ||
+          txt.includes("لم يتم توفير انبعاثات كربون بعد") ||
+          txt.includes("شتلة نعناع") ||
+          txt.includes("شجيرة مثمرة") ||
+          txt.includes("شجرة بالغة")
+        ) {
           el.style.display = "none";
         }
       }
     });
   },
 
-  // 4. تحديث الأرقام الفعلية لكل قسم والإجمالي الكلي ومعادل الأشجار
+  // 5. تحديث كافة الأرقام في الواجهة (الأقسام الستة + الإجمالي الكلي + النقاط)
   syncImpactUI() {
-    this.detectAndSaveCraftUrl();
-    this.cleanStaticPerUseLabels();
+    this.detectRealLinks();
+    this.cleanImpactModalLabels();
 
-    const pts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
+    const pts = parseInt(this.getVal("POINTS", "0"), 10);
     ["userPoints", "totalPoints", "greenPoints", "pointsDisplay"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = pts;
@@ -83,18 +114,18 @@ const EcoTracker = {
     this.renderGreenProgressBar(pts);
 
     const sections = [
-      { cntId: "cntDoc", co2Id: "co2Doc", cntKey: "ECOLIFE_CNT_DOC", co2Key: "ECOLIFE_CO2_DOC" },
-      { cntId: "cntGuide", co2Id: "co2Guide", cntKey: "ECOLIFE_CNT_GUIDE", co2Key: "ECOLIFE_CO2_GUIDE" },
-      { cntId: "cntPlastic", co2Id: "co2Plastic", cntKey: "ECOLIFE_CNT_PLASTIC", co2Key: "ECOLIFE_CO2_PLASTIC" },
-      { cntId: "cntFood", co2Id: "co2Food", cntKey: "ECOLIFE_CNT_FOOD", co2Key: "ECOLIFE_CO2_FOOD" },
-      { cntId: "cntCraft", co2Id: "co2Craft", cntKey: "ECOLIFE_CNT_CRAFT", co2Key: "ECOLIFE_CO2_CRAFT" },
-      { cntId: "cntWater", co2Id: "co2Water", cntKey: "ECOLIFE_CNT_WATER", co2Key: "ECOLIFE_CO2_WATER" }
+      { cntId: "cntDoc", co2Id: "co2Doc", cntKey: "CNT_DOC", co2Key: "CO2_DOC" },
+      { cntId: "cntGuide", co2Id: "co2Guide", cntKey: "CNT_GUIDE", co2Key: "CO2_GUIDE" },
+      { cntId: "cntPlastic", co2Id: "co2Plastic", cntKey: "CNT_PLASTIC", co2Key: "CO2_PLASTIC" },
+      { cntId: "cntFood", co2Id: "co2Food", cntKey: "CNT_FOOD", co2Key: "CO2_FOOD" },
+      { cntId: "cntCraft", co2Id: "co2Craft", cntKey: "CNT_CRAFT", co2Key: "CO2_CRAFT" },
+      { cntId: "cntWater", co2Id: "co2Water", cntKey: "CNT_WATER", co2Key: "CO2_WATER" }
     ];
 
     let totalSum = 0;
     sections.forEach(s => {
-      const c = parseInt(localStorage.getItem(s.cntKey) || "0", 10);
-      const m = parseFloat(localStorage.getItem(s.co2Key) || "0");
+      const c = parseInt(this.getVal(s.cntKey, "0"), 10);
+      const m = parseFloat(this.getVal(s.co2Key, "0"));
       totalSum += m;
 
       const cEl = document.getElementById(s.cntId);
@@ -103,9 +134,9 @@ const EcoTracker = {
       if (mEl) mEl.textContent = m.toFixed(4) + " كجم";
     });
 
-    localStorage.setItem("ECOLIFE_REAL_CO2", totalSum.toFixed(4));
+    this.setVal("REAL_CO2", totalSum.toFixed(4));
 
-    // تحديث الإجمالي الكبير في الأسفل
+    // تحديث الإجمالي الكلي لتوفير انبعاثات الكربون
     const totalIds = ["totalCo2", "savedCo2", "grandTotalCo2"];
     let updatedTotal = false;
     totalIds.forEach(id => {
@@ -130,81 +161,96 @@ const EcoTracker = {
         }
       });
     }
+  },
 
-    // تحديث معادل الأشجار بناءً على الإجمالي الفعلي
-    const treeText = this.getDynamicTreeEquivalent(totalSum);
-    document.querySelectorAll("div, span, h1, h2, h3, p").forEach(el => {
-      if (el.children.length === 0) {
-        const txt = el.textContent.trim();
-        if (txt.includes("يعادل:") || txt.includes("يعادل زراعة") || txt.includes("لم يتم توفير انبعاثات كربون بعد") || txt.includes("مستوى (")) {
-          el.textContent = treeText;
+  // 6. تسجيل الاستخدام الفعلي (+1 استخدام + كربون القسم + النقاط)
+  recordActivity(cntKey, co2Key, co2Amount, ptsToAdd = 1) {
+    const oldPts = parseInt(this.getVal("POINTS", "0"), 10);
+    this.setVal("POINTS", oldPts + ptsToAdd);
+
+    const oldCnt = parseInt(this.getVal(cntKey, "0"), 10);
+    this.setVal(cntKey, oldCnt + 1);
+
+    const oldSecCo2 = parseFloat(this.getVal(co2Key, "0"));
+    this.setVal(co2Key, (oldSecCo2 + co2Amount).toFixed(4));
+
+    this.syncImpactUI();
+  },
+
+  // 7. دوال أزرار الإعدادات الثلاثة (إعادة ضبط، تسجيل خروج، إغلاق)
+  factoryReset() {
+    if (!confirm("هل أنت متأكد من إعادة ضبط المصنع وتصفير جميع النقاط والاستخدامات والكربون؟")) return;
+    const keysToZero = [
+      "POINTS", "REAL_CO2",
+      "CNT_DOC", "CO2_DOC",
+      "CNT_GUIDE", "CO2_GUIDE",
+      "CNT_PLASTIC", "CO2_PLASTIC",
+      "CNT_FOOD", "CO2_FOOD",
+      "CNT_CRAFT", "CO2_CRAFT",
+      "CNT_WATER", "CO2_WATER"
+    ];
+    keysToZero.forEach(k => this.setVal(k, "0"));
+    this.syncImpactUI();
+    alert("✅ تم تصفير جميع النقاط والاستخدامات وانبعاثات الكربون بنجاح!");
+  },
+
+  logoutUser() {
+    localStorage.removeItem("ECOLIFE_CURRENT_USER");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("email");
+    // التوجه لصفحة تسجيل الدخول (index.html أو حسب إعداد السيرفر لديك)
+    window.location.href = "index.html";
+  },
+
+  closeSettingsModal() {
+    document.querySelectorAll("div, section, dialog").forEach(el => {
+      if (el.textContent && el.textContent.includes("إعدادات الحساب") && el.style.display !== "none") {
+        // إخفاء النافذة المنبثقة للإعدادات والعودة للصفحة الرئيسية
+        if (el.classList.contains("modal") || el.id.toLowerCase().includes("setting") || getComputedStyle(el).position === "fixed") {
+          el.style.display = "none";
         }
       }
     });
-  },
-
-  getDynamicTreeEquivalent(totalCo2) {
-    if (!totalCo2 || totalCo2 <= 0) {
-      return "🌳 يعادل: 0 شجرة (ابدأ باستخدام الأقسام لتوفير الكربون)";
-    }
-    const annualTrees = (totalCo2 / 21.77).toFixed(4);
-    const level = Math.min(300, Math.max(1, Math.round(totalCo2 / 0.0150)));
-
-    if (totalCo2 < 0.0600) {
-      const mintSeedlings = Math.max(1, Math.round(totalCo2 / 0.0020));
-      return `🌱 مستوى (${level}/300): يعادل امتصاص ${mintSeedlings} شتلة نعناع (أو ${annualTrees} شجرة سنوياً)`;
-    } else if (totalCo2 < 0.3000) {
-      const youngTrees = (totalCo2 / 0.0300).toFixed(1);
-      return `🌿 مستوى (${level}/300): يعادل عمل ${youngTrees} شجيرة مثمرة (أو ${annualTrees} شجرة سنوياً)`;
-    } else {
-      const matureTrees = (totalCo2 / 0.0600).toFixed(1);
-      return `🌳 مستوى (${level}/300): يعادل عمل ${matureTrees} شجرة بالغة اليوم (${annualTrees} شجرة سنوياً)`;
-    }
-  },
-
-  // 5. تسجيل النشاط وزيادة عدد الاستخدامات (+1) والكربون والنقاط في القسم الصحيح
-  recordActivity(cntKey, co2Key, co2Amount, ptsToAdd = 1) {
-    const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
-    localStorage.setItem("ECOLIFE_POINTS", oldPts + ptsToAdd);
-
-    const oldCnt = parseInt(localStorage.getItem(cntKey) || "0", 10);
-    localStorage.setItem(cntKey, oldCnt + 1);
-
-    const oldSecCo2 = parseFloat(localStorage.getItem(co2Key) || "0");
-    localStorage.setItem(co2Key, (oldSecCo2 + co2Amount).toFixed(4));
-
-    this.syncImpactUI();
   }
 };
+
+// ربط أحداث تسجيل الدخول/إنشاء الحساب لحفظ إيميل المستخدم الحالي تلقائياً
+document.addEventListener("submit", (e) => {
+  const emailInput = e.target.querySelector("input[type='email'], input[name*='email'], #email");
+  if (emailInput && emailInput.value) {
+    localStorage.setItem("ECOLIFE_CURRENT_USER", emailInput.value.trim().toLowerCase());
+  }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   EcoTracker.syncImpactUI();
 
-  // تحديث الأرقام فوراً عند فتح نافذة الأثر البيئي
-  document.querySelectorAll("button, a, div").forEach(el => {
-    if (el.textContent && el.textContent.includes("الأثر البيئي")) {
-      el.addEventListener("click", () => {
-        setTimeout(() => EcoTracker.syncImpactUI(), 50);
-      });
+  // ربط أزرار نافذة الإعدادات الثلاثة (إعادة ضبط / تسجيل خروج / إغلاق)
+  document.querySelectorAll("button, a").forEach(btn => {
+    const txt = btn.textContent.trim();
+    if (txt.includes("إعادة ضبط المصنع")) {
+      btn.onclick = (e) => { e.preventDefault(); EcoTracker.factoryReset(); };
+    } else if (txt.includes("تسجيل الخروج")) {
+      btn.onclick = (e) => { e.preventDefault(); EcoTracker.logoutUser(); };
+    } else if (txt === "إغلاق" && btn.closest("div")?.textContent.includes("إعدادات الحساب")) {
+      btn.onclick = (e) => { e.preventDefault(); EcoTracker.closeSettingsModal(); };
+    } else if (txt.includes("الأثر البيئي")) {
+      btn.addEventListener("click", () => setTimeout(() => EcoTracker.syncImpactUI(), 50));
     }
   });
 
   const path = window.location.pathname.toLowerCase();
 
-  // 1. صفحات البلاستيك (1 إلى 7): زيادة الاستخدام + إصلاح رابط ورشة التدوير لمنع 404
+  // 1. صفحات أرقام البلاستيك (1 إلى 7): زيادة الاستخدام + إصلاح رابط ورشة التدوير لمنع 404
   const isNumberPage = /plastic[-_]?[1-7]\.html/.test(path);
   if (isNumberPage) {
-    EcoTracker.recordActivity("ECOLIFE_CNT_PLASTIC", "ECOLIFE_CO2_PLASTIC", 0.0825, 1);
+    EcoTracker.recordActivity("CNT_PLASTIC", "CO2_PLASTIC", 0.0825, 1);
 
-    // جلب الرابط الحقيقي المحفوظ من الصفحة الرئيسية (أو تخمين الأسماء الشائعة في مشروعك)
-    const targetCraftUrl = localStorage.getItem("ECOLIFE_REAL_CRAFT_URL") || "creative-recycling.html";
-
+    const targetCraftUrl = localStorage.getItem("ECOLIFE_REAL_CRAFT_URL") || "craft.html";
     let craftBtn = document.getElementById("goToCraftBtn");
     if (!craftBtn) {
       document.querySelectorAll("a, button").forEach(el => {
-        if (el.textContent && el.textContent.includes("ورشة التدوير")) {
-          craftBtn = el;
-        }
+        if (el.textContent && el.textContent.includes("ورشة التدوير")) craftBtn = el;
       });
     }
 
@@ -212,42 +258,44 @@ document.addEventListener("DOMContentLoaded", () => {
       if (craftBtn.tagName === "A") {
         craftBtn.href = targetCraftUrl;
       } else {
-        craftBtn.onclick = (e) => {
-          e.preventDefault();
-          window.location.href = targetCraftUrl;
-        };
-      }
-    } else {
-      const btn = document.createElement("a");
-      btn.id = "goToCraftBtn";
-      btn.href = targetCraftUrl;
-      btn.textContent = "♻️ الانتقال إلى ورشة التدوير الإبداعي";
-      btn.style.cssText = "display:block; width:fit-content; margin:22px auto; background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; padding:13px 26px; border-radius:14px; font-family:'Cairo',sans-serif; font-weight:800; font-size:15px; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.2); text-align:center;";
-      document.body.appendChild(btn);
-    }
-  }
-
-  // 2. ربط كل قسم من الأقسام الخمسة الباقية لزيادة عدد استخداماته وكربونه بدقة
-  let secCfg = null;
-  if (path.includes("plant") && !path.includes("planting")) {
-    secCfg = { cnt: "ECOLIFE_CNT_DOC", co2: "ECOLIFE_CO2_DOC", val: 0.0450, pts: 1 };
-  } else if (path.includes("planting") || path.includes("guide")) {
-    secCfg = { cnt: "ECOLIFE_CNT_GUIDE", co2: "ECOLIFE_CO2_GUIDE", val: 0.0625, pts: 1 };
-  } else if (path.includes("food")) {
-    secCfg = { cnt: "ECOLIFE_CNT_FOOD", co2: "ECOLIFE_CO2_FOOD", val: 0.3400, pts: 1 };
-} else if (path.includes("craft") || path.includes("recycle") || path.includes("diy") || path.includes("workshop")) {
-secCfg = { cnt: "ECOLIFE_CNT_CRAFT", co2: "ECOLIFE_CO2_CRAFT", val: 0.1850, pts: 2 };
-} else if (path.includes("water")) {
-secCfg = { cnt: "ECOLIFE_CNT_WATER", co2: "ECOLIFE_CO2_WATER", val: 0.0500, pts: 1 };
+يُرجى استخدام الرمز البرمجي بحذر.
+craftBtn.onclick = (e) => { e.preventDefault(); window.location.href = targetCraftUrl; };
 }
-if (secCfg) {
-// منع التكرار المزدوج عند الضغط على أزرار الفحص/التشغيل داخل القسم
+} else {
+const btn = document.createElement("a");
+btn.id = "goToCraftBtn";
+btn.href = targetCraftUrl;
+btn.textContent = "♻️ الانتقال إلى ورشة التدوير الإبداعي";
+btn.style.cssText = "display:block; width:fit-content; margin:22px auto; background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; padding:13px 26px; border-radius:14px; font-family:'Cairo',sans-serif; font-weight:800; font-size:15px; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.2); text-align:center;";
+document.body.appendChild(btn);
+}
+}
+// 2. ربط أزرار التنفيذ الحقيقية داخل كل قسم (بناءً على النصوص الدقيقة في ملفاتك)
 document.querySelectorAll("button, .btn").forEach(btn => {
 const txt = btn.textContent.trim();
-if (txt.includes("رجوع") || txt.includes("الرئيسية") || txt.includes("خروج") || txt.includes("الانتقال") || txt.includes("إغلاق")) return;
-btn.addEventListener("click", () => {
-EcoTracker.recordActivity(secCfg.cnt, secCfg.co2, secCfg.val, secCfg.pts);
-});
-});
+// 1. طبيب النبات الذكي
+if (txt.includes("التقط صورة وحلل فوراً") || txt.includes("تحليل النبات وعرض النتائج")) {
+btn.addEventListener("click", () => EcoTracker.recordActivity("CNT_DOC", "CO2_DOC", 0.0450, 1));
 }
+// 2. مرشد الزراعة حسب المكان
+else if (txt.includes("اعرض خطة الزراعة المتكاملة")) {
+btn.addEventListener("click", () => EcoTracker.recordActivity("CNT_GUIDE", "CO2_GUIDE", 0.0625, 1));
+}
+// 3. ماسح البلاستيك بالكاميرا
+else if (txt.includes("التقط صورة وحلل بالذكاء الاصطناعي")) {
+btn.addEventListener("click", () => EcoTracker.recordActivity("CNT_PLASTIC", "CO2_PLASTIC", 0.0825, 1));
+}
+// 4. منقذ الطعام
+else if (txt.includes("اعرض طريقة الإنقاذ والطبخ")) {
+btn.addEventListener("click", () => EcoTracker.recordActivity("CNT_FOOD", "CO2_FOOD", 0.3400, 1));
+}
+// 5. ورشة التدوير الإبداعي
+else if (txt.includes("اعرض طريقة الصنع خطوة بخطوة")) {
+btn.addEventListener("click", () => EcoTracker.recordActivity("CNT_CRAFT", "CO2_CRAFT", 0.1850, 2));
+}
+// 6. مستشار ترشيد المياه
+else if (txt.includes("اعرض خطة توفير المياه والكربون")) {
+btn.addEventListener("click", () => EcoTracker.recordActivity("CNT_WATER", "CO2_WATER", 0.0500, 1));
+}
+});
 });
