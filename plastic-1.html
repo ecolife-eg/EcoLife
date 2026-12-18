@@ -61,20 +61,5 @@
     </div>
   </div>
   <script src="eco-tracker.js"></script>
-// إضافة زر الانتقال إلى ورشة التدوير الإبداعي تلقائياً داخل صفحات فحص البلاستيك
-document.addEventListener("DOMContentLoaded", () => {
-  if (window.location.pathname.toLowerCase().includes("plastic")) {
-    if (!document.getElementById("goToCraftBtn")) {
-      const btn = document.createElement("a");
-      btn.id = "goToCraftBtn";
-      // تأكد من مطابقة اسم ملف ورشة التدوير الإبداعي لديك (مثلاً craft.html أو recycle-workshop.html)
-      btn.href = "plastic-choice.html";
-      btn.textContent = "♻️ الانتقال إلى ورشة التدوير الإبداعي";
-      btn.style.cssText = "display:block; width:fit-content; margin:20px auto; background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; padding:13px 24px; border-radius:14px; font-family:'Cairo',sans-serif; font-weight:800; font-size:15px; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.2); text-align:center;";
-      document.body.appendChild(btn);
-    }
-  }
-});
-
 </body>
 </html>

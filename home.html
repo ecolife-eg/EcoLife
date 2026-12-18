@@ -166,10 +166,10 @@
 
       <div class="points-row">
         <span>رصيد نقاطك الخضراء: <strong id="pointsDisplay" style="font-size:17px;">0</strong> نقطة</span>
+        <div style="width:100%; max-width:450px; height:16px; background:#e8f5e9; border:2px solid #2e7d32; border-radius:20px; overflow:hidden; margin:10px auto;">
+  <div id="myGreenBar" style="height:100%; width:0%; background:linear-gradient(90deg, #2e7d32, #00e676); transition:width 0.4s;"></div>
+</div>
         <span id="nextGoalText">الهدف القادم: 201 نقطة</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
       </div>
 
       <!-- شرح الرتب وكيفية الوصول إليها -->
@@ -600,5 +600,6 @@ function completeDailyChallenge() {
     });
   });
 </script>
+<script src="eco-tracker.js"></script>
 </body>
 </html>
