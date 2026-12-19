@@ -148,5 +148,15 @@
       window.location.replace("home.html");
     });
   </script>
+  <script>
+document.addEventListener("submit", function(e) {
+  const emailField = e.target.querySelector("input[type='email'], input[name*='email'], #email");
+  if (emailField && emailField.value) {
+    localStorage.setItem("ECOLIFE_USER", emailField.value.trim().toLowerCase());
+  }
+});
+</script>
+</body>
+
 </body>
 </html>
