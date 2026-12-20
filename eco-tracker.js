@@ -39,6 +39,7 @@ const EcoSystem = {
         this.setVal("CO2_" + m, "0");
       });
       this.setVal("CO2_TIMER", now.toString());
+      this.setVal("SEC_SIG", "");
     }
   },
 
@@ -96,7 +97,6 @@ const EcoSystem = {
 
 // =========================================================
 // محرك الوضع الليلي الشامل (Global Dark Mode Engine)
-// يطبق الوضع الليلي فوراً على جميع عناصر وصفحات المنصة
 // =========================================================
 (function initGlobalDarkMode() {
   const darkCSS = `
@@ -105,8 +105,6 @@ const EcoSystem = {
       color: #e8f5e9 !important;
       min-height: 100vh !important;
     }
-
-    /* تحويل كافة البطاقات والحاويات البيضاء والفاتحة إلى داكنة */
     body.dark-mode .hero-card,
     body.dark-mode .module-card,
     body.dark-mode .step-card,
@@ -132,8 +130,6 @@ const EcoSystem = {
       border-color: #2e7d32 !important;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
     }
-
-    /* تحويل الأزرار الفرعية والصناديق الداخلية إلى أخضر غامق مريح */
     body.dark-mode .item-btn,
     body.dark-mode .mode-btn,
     body.dark-mode .season-btn,
@@ -162,14 +158,10 @@ const EcoSystem = {
       color: #e8f5e9 !important;
       border-color: #2e7d32 !important;
     }
-
-    /* تنسيق بطاقة إجمالي الكربون داخل الأثر البيئي */
     body.dark-mode .side-drawer .sci-card-mod:last-child {
       background: linear-gradient(135deg, #1b5e20, #2e7d32) !important;
       border-color: #81c784 !important;
     }
-
-    /* تنسيق العناوين والنصوص والروابط */
     body.dark-mode h1,
     body.dark-mode h2,
     body.dark-mode h3,
@@ -189,7 +181,6 @@ const EcoSystem = {
     body.dark-mode .links a {
       color: #a5d6a7 !important;
     }
-
     body.dark-mode p,
     body.dark-mode span,
     body.dark-mode li,
@@ -202,8 +193,6 @@ const EcoSystem = {
     body.dark-mode .step-sub {
       color: #e8f5e9 !important;
     }
-
-    /* الأزرار النشطة والمحددة */
     body.dark-mode .opt-btn.active,
     body.dark-mode .opt-btn.selected,
     body.dark-mode .item-btn.active,
@@ -217,7 +206,6 @@ const EcoSystem = {
       color: #ffffff !important;
       border-color: #81c784 !important;
     }
-
     body.dark-mode .mod-icon,
     body.dark-mode .mod-pts,
     body.dark-mode .sym-num,
@@ -226,7 +214,6 @@ const EcoSystem = {
       background: #1b4d2a !important;
       color: #a5d6a7 !important;
     }
-
     body.dark-mode .progress-track {
       background: #07190c !important;
       border-color: #2e7d32 !important;
@@ -258,19 +245,90 @@ const EcoSystem = {
     }
   }
 
-  // تطبيق فوري قبل اكتمال التحميل لمنع أي وميض أبيض
   applyThemeNow();
   document.addEventListener("DOMContentLoaded", applyThemeNow);
-
-  // الاستماع لأي ضغطة على زر الوضع الليلي وتحديث فوري
   document.addEventListener("click", (e) => {
     if (e.target && e.target.id === "themeBtn") {
       setTimeout(applyThemeNow, 10);
     }
   });
-
-  // مزامنة فورية إذا تغير الوضع في أي تبويب أو صفحة أخرى
   window.addEventListener("storage", (e) => {
     if (e.key === "ECOLIFE_DARK_MODE") applyThemeNow();
   });
+})();
+
+// =========================================================
+// 🛡️ درع الحماية الشامل ضد الاختراق والتلاعب والجليتشات
+// =========================================================
+(function initSecurityShield() {
+  const SECRET_SALT = "ECOLIFE_SHIELD_2026_#99X";
+
+  // 1. منع فتح أي صفحة داخلية بدون جلسة دخول صالحة
+  const page = window.location.pathname.split("/").pop().toLowerCase();
+  const publicPages = ["", "index.html", "signup.html", "forgot.html"];
+  if (!publicPages.includes(page) && !localStorage.getItem("ECOLIFE_SESSION")) {
+    window.location.replace("index.html");
+    return;
+  }
+
+  // 2. بصمة تشفير للتحقق من سلامة النقاط والكربون ضد التعديل اليدوي في المتصفح
+  function generateSignature(pts, co2) {
+    const raw = `${SECRET_SALT}|${pts}|${co2}`;
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return hash.toString(16);
+  }
+
+  function verifyIntegrity() {
+    if (!EcoSystem.getCurrentUser()) return;
+    const pts = EcoSystem.getVal("POINTS", "0");
+    let totalCo2 = 0;
+    ["DOCTOR", "GUIDE", "PLASTIC", "FOOD", "UPCYCLE", "WATER"].forEach(m => {
+      totalCo2 += parseFloat(EcoSystem.getVal("CO2_" + m, "0"));
+    });
+const currentCo2Str = totalCo2.toFixed(4);
+const savedSig = EcoSystem.getVal("SEC_SIG", "");
+// إذا تم تصفير النقاط والكربون من زر إعادة ضبط المصنع، نحدّث البصمة تلقائياً بدون إنذار
+if (parseInt(pts, 10) === 0 && totalCo2 === 0) {
+EcoSystem.setVal("SEC_SIG", generateSignature("0", "0.0000"));
+return;
+}
+if (savedSig === "") {
+EcoSystem.setVal("SEC_SIG", generateSignature(pts, currentCo2Str));
+return;
+}
+if (savedSig !== generateSignature(pts, currentCo2Str)) {
+EcoSystem.setVal("POINTS", "0");
+["DOCTOR", "GUIDE", "PLASTIC", "FOOD", "UPCYCLE", "WATER"].forEach(m => {
+EcoSystem.setVal("CNT_" + m, "0");
+EcoSystem.setVal("CO2_" + m, "0");
+});
+EcoSystem.setVal("SEC_SIG", generateSignature("0", "0.0000"));
+alert("⚠️ تنبيه أمني: تم اكتشاف تعديل غير مصرح به في البيانات، وتمت استعادة القيم الآمنة!");
+location.reload();
+}
+}
+// 3. منع جليتش الضغط السريع المتكرر (Cooldown 2.5 ثانية) وتحديث البصمة الأمنية
+let lastActionTimestamp = 0;
+const originalRecord = EcoSystem.recordSectionActivity.bind(EcoSystem);
+EcoSystem.recordSectionActivity = function (sectionCode, exactCo2, sectionArabicName) {
+const now = Date.now();
+if (now - lastActionTimestamp < 2500) {
+return;
+}
+lastActionTimestamp = now;
+const safeCo2 = Math.max(0, Math.min(5.0, parseFloat(exactCo2) || 0));
+originalRecord(sectionCode, safeCo2, sectionArabicName);
+const newPts = EcoSystem.getVal("POINTS", "0");
+let newTotalCo2 = 0;
+["DOCTOR", "GUIDE", "PLASTIC", "FOOD", "UPCYCLE", "WATER"].forEach(m => {
+newTotalCo2 += parseFloat(EcoSystem.getVal("CO2_" + m, "0"));
+});
+EcoSystem.setVal("SEC_SIG", generateSignature(newPts, newTotalCo2.toFixed(4)));
+};
+document.addEventListener("DOMContentLoaded", verifyIntegrity);
+setInterval(verifyIntegrity, 3000);
 })();

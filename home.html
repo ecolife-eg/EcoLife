@@ -5,6 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EcoLife | المنصة الذكية للاستدامة والبيئة</title>
   <link href="https://googleapis.com" rel="stylesheet">
+  <script>
+    if (!localStorage.getItem("ECOLIFE_SESSION")) {
+      window.location.replace("index.html");
+    }
+    history.pushState(null, null, location.href);
+    window.addEventListener("popstate", function () {
+      if (localStorage.getItem("ECOLIFE_SESSION")) {
+        history.pushState(null, null, location.href);
+      } else {
+        window.location.replace("index.html");
+      }
+    });
+    window.addEventListener("pageshow", function () {
+      if (!localStorage.getItem("ECOLIFE_SESSION")) {
+        window.location.replace("index.html");
+      }
+    });
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.2s; }
     body { min-height: 100vh; background: linear-gradient(160deg, #e8f5e9 0%, #f4fbf5 50%, #dcedc8 100%); color: #132a17; padding-bottom: 90px; }
@@ -349,10 +367,10 @@ certBtn.style.display = "none";
 }
 }
     function openSettings() {
+      const displayName = (currentUser && currentUser.name) ? currentUser.name : (userEmail ? userEmail.split("@")[0] : "مستخدم");
       document.getElementById("accountInfo").innerHTML =
-        "👤 <b>الاسم:</b> " + userName + "<br>" +
+        "👤 <b>الاسم:</b> " + displayName + "<br>" +
         "📧 <b>البريد الإلكتروني:</b> " + userEmail + "<br>" +
-        "📱 <b>رقم الهاتف:</b> " + userPhone + "<br>" +
         "⭐ <b>النقاط الخضراء:</b> " + EcoSystem.getVal("POINTS", "0") + " نقطة";
       document.getElementById("settingsModal").style.display = "flex";
     }
@@ -369,10 +387,18 @@ updateScientificTracker();
 closeModals();
 EcoSystem.showToast("✅ تم تصفير النقاط والاستخدامات وانبعاثات الكربون بنجاح!");
 }
-function logoutUser() {
-localStorage.removeItem("ECOLIFE_SESSION");
-window.location.replace("index.html");
-}
+    function logoutUser() {
+      EcoSystem.setVal("POINTS", "0");
+      EcoSystem.setVal("CO2_TIMER", "0");
+      ["DOCTOR", "GUIDE", "PLASTIC", "FOOD", "UPCYCLE", "WATER"].forEach(m => {
+        EcoSystem.setVal("CNT_" + m, "0");
+        EcoSystem.setVal("CO2_" + m, "0");
+      });
+      localStorage.removeItem("ECOLIFE_SESSION");
+      window.location.replace("index.html");
+    }
+
+
 function closeModals() {
 document.getElementById("settingsModal").style.display = "none";
 document.getElementById("certModal").style.display = "none";

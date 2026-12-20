@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EcoLife | تسجيل الدخول</title>
   <link href="https://googleapis.com" rel="stylesheet">
+  <script>
+    // حماية فورية: إذا كان المستخدم مسجلاً للدخول بالفعل، يُمنع من البقاء في صفحة الدخول ويُعاد للرئيسية
+    if (localStorage.getItem("ECOLIFE_SESSION")) {
+      window.location.replace("home.html");
+    }
+    // منع الرجوع للأمام بعد تسجيل الخروج عبر سجل المتصفح
+    window.addEventListener("pageshow", function (event) {
+      if (localStorage.getItem("ECOLIFE_SESSION")) {
+        window.location.replace("home.html");
+      }
+    });
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { min-height: 100vh; background: linear-gradient(135deg, #1b5e20, #4caf50); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -39,6 +51,7 @@
     </div>
   </div>
 
+  <script src="eco-tracker.js"></script>
   <script>
     document.getElementById("loginForm").addEventListener("submit", async function(e) {
       e.preventDefault();
@@ -54,8 +67,7 @@
       if (matchedUser) {
         localStorage.setItem("ECOLIFE_SESSION", JSON.stringify({
           name: matchedUser.name,
-          email: matchedUser.email,
-          phone: matchedUser.phone || "غير مسجل"
+          email: matchedUser.email
         }));
         window.location.replace("home.html");
         return;
@@ -70,10 +82,10 @@
         });
         const data = await res.json();
         if (data.success && data.user) {
+          const foundLocal = users.find(u => u.email === email);
           localStorage.setItem("ECOLIFE_SESSION", JSON.stringify({
-            name: email.split("@")[0],
-            email: data.user.email,
-            phone: data.user.phone || "غير مسجل"
+            name: foundLocal ? foundLocal.name : email.split("@")[0],
+            email: data.user.email
           }));
           window.location.replace("home.html");
           return;
