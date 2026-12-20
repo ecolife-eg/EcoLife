@@ -97,5 +97,14 @@
       errBox.style.display = "block";
     });
   </script>
+  <script>
+  window.addEventListener("pageshow", function() {
+    const eInput = document.getElementById("email");
+    const pInput = document.getElementById("password");
+    if (eInput) eInput.value = "";
+    if (pInput) pInput.value = "";
+  });
+</script>
+</body>
 </body>
 </html>
