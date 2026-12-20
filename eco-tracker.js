@@ -56,7 +56,6 @@ const EcoSystem = {
     const oldCo2 = parseFloat(this.getVal("CO2_" + sectionCode, "0"));
     this.setVal("CO2_" + sectionCode, (oldCo2 + exactCo2).toFixed(4));
 
-    // إطلاق احتفال عند الوصول لرتبة صديق للبيئة (201) أو سفير الاستدامة (501)
     if (newPts === 201 || newPts === 501) {
       localStorage.setItem("ECOLIFE_CELEBRATE", newPts === 501 ? "120" : "70");
     }
@@ -72,8 +71,8 @@ const EcoSystem = {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
-      osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.15); // E5
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.15);
       gain.gain.setValueAtTime(0.08, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
       osc.connect(gain);
@@ -94,123 +93,184 @@ const EcoSystem = {
     setTimeout(() => toast.remove(), 3500);
   }
 };
+
 // =========================================================
-// تفعيل الوضع الليلي الشامل على كافة صفحات وأقسام المنصة
+// محرك الوضع الليلي الشامل (Global Dark Mode Engine)
+// يطبق الوضع الليلي فوراً على جميع عناصر وصفحات المنصة
 // =========================================================
-(function applyGlobalDarkMode() {
-  function syncDarkTheme() {
+(function initGlobalDarkMode() {
+  const darkCSS = `
+    html.dark-mode, body.dark-mode {
+      background: linear-gradient(160deg, #06140a 0%, #0b2413 55%, #10321b 100%) !important;
+      color: #e8f5e9 !important;
+      min-height: 100vh !important;
+    }
+
+    /* تحويل كافة البطاقات والحاويات البيضاء والفاتحة إلى داكنة */
+    body.dark-mode .hero-card,
+    body.dark-mode .module-card,
+    body.dark-mode .step-card,
+    body.dark-mode .step-box,
+    body.dark-mode .box,
+    body.dark-mode .card,
+    body.dark-mode .guide-card,
+    body.dark-mode .selector-card,
+    body.dark-mode .choice-card,
+    body.dark-mode .cats-card,
+    body.dark-mode .faq-item,
+    body.dark-mode .ai-report,
+    body.dark-mode .plan-card,
+    body.dark-mode .recipe-card,
+    body.dark-mode .project-card,
+    body.dark-mode .result-card,
+    body.dark-mode .status-box,
+    body.dark-mode .modal-box,
+    body.dark-mode .side-drawer,
+    body.dark-mode .care-table {
+      background: #0e2916 !important;
+      color: #e8f5e9 !important;
+      border-color: #2e7d32 !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* تحويل الأزرار الفرعية والصناديق الداخلية إلى أخضر غامق مريح */
+    body.dark-mode .item-btn,
+    body.dark-mode .mode-btn,
+    body.dark-mode .season-btn,
+    body.dark-mode .plant-btn,
+    body.dark-mode .sym-item,
+    body.dark-mode .place-btn,
+    body.dark-mode .opt-btn,
+    body.dark-mode .cat-btn,
+    body.dark-mode .num-link,
+    body.dark-mode .info,
+    body.dark-mode .info-box,
+    body.dark-mode .r-block,
+    body.dark-mode .p-block,
+    body.dark-mode .sec-box,
+    body.dark-mode .sci-card-mod,
+    body.dark-mode .ranks-guide,
+    body.dark-mode .faq-a,
+    body.dark-mode .search-box,
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea,
+    body.dark-mode .guide-steps li,
+    body.dark-mode .care-table td,
+    body.dark-mode #accountInfo {
+      background: #143820 !important;
+      color: #e8f5e9 !important;
+      border-color: #2e7d32 !important;
+    }
+
+    /* تنسيق بطاقة إجمالي الكربون داخل الأثر البيئي */
+    body.dark-mode .side-drawer .sci-card-mod:last-child {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32) !important;
+      border-color: #81c784 !important;
+    }
+
+    /* تنسيق العناوين والنصوص والروابط */
+    body.dark-mode h1,
+    body.dark-mode h2,
+    body.dark-mode h3,
+    body.dark-mode h4,
+    body.dark-mode .step-title,
+    body.dark-mode .selector-title,
+    body.dark-mode .cats-title,
+    body.dark-mode .faq-q,
+    body.dark-mode .sec-title,
+    body.dark-mode .phase-title,
+    body.dark-mode .drawer-title,
+    body.dark-mode .section-title,
+    body.dark-mode .ranks-guide-title,
+    body.dark-mode .mod-title,
+    body.dark-mode .choice-info h2,
+    body.dark-mode .guide-header h2,
+    body.dark-mode .links a {
+      color: #a5d6a7 !important;
+    }
+
+    body.dark-mode p,
+    body.dark-mode span,
+    body.dark-mode li,
+    body.dark-mode td,
+    body.dark-mode label,
+    body.dark-mode strong,
+    body.dark-mode b,
+    body.dark-mode .mod-desc,
+    body.dark-mode .choice-info p,
+    body.dark-mode .step-sub {
+      color: #e8f5e9 !important;
+    }
+
+    /* الأزرار النشطة والمحددة */
+    body.dark-mode .opt-btn.active,
+    body.dark-mode .opt-btn.selected,
+    body.dark-mode .item-btn.active,
+    body.dark-mode .mode-btn.active,
+    body.dark-mode .season-btn.active,
+    body.dark-mode .plant-btn.active,
+    body.dark-mode .sym-item.active,
+    body.dark-mode .place-btn.active,
+    body.dark-mode .cat-btn.active {
+      background: linear-gradient(135deg, #2e7d32, #43a047) !important;
+      color: #ffffff !important;
+      border-color: #81c784 !important;
+    }
+
+    body.dark-mode .mod-icon,
+    body.dark-mode .mod-pts,
+    body.dark-mode .sym-num,
+    body.dark-mode .triangle-icon,
+    body.dark-mode .btn-close-drawer {
+      background: #1b4d2a !important;
+      color: #a5d6a7 !important;
+    }
+
+    body.dark-mode .progress-track {
+      background: #07190c !important;
+      border-color: #2e7d32 !important;
+    }
+  `;
+
+  function applyThemeNow() {
     const isDark = localStorage.getItem("ECOLIFE_DARK_MODE") === "true";
-    let styleEl = document.getElementById("globalEcoDarkStyle");
+    let styleTag = document.getElementById("ecolifeGlobalDarkCSS");
+
+    if (!styleTag && document.head) {
+      styleTag = document.createElement("style");
+      styleTag.id = "ecolifeGlobalDarkCSS";
+      styleTag.textContent = darkCSS;
+      document.head.appendChild(styleTag);
+    }
 
     if (isDark) {
-      document.body.classList.add("dark-mode");
-      if (!styleEl) {
-        styleEl = document.createElement("style");
-        styleEl.id = "globalEcoDarkStyle";
-        styleEl.textContent = `
-          body.dark-mode {
-            background: linear-gradient(160deg, #07190c 0%, #0d2b16 55%, #12381e 100%) !important;
-            color: #e8f5e9 !important;
-          }
-          body.dark-mode .step-card,
-          body.dark-mode .step-box,
-          body.dark-mode .box,
-          body.dark-mode .card,
-          body.dark-mode .guide-card,
-          body.dark-mode .selector-card,
-          body.dark-mode .choice-card,
-          body.dark-mode .cats-card,
-          body.dark-mode .faq-item,
-          body.dark-mode .ai-report,
-          body.dark-mode .plan-card,
-          body.dark-mode .recipe-card,
-          body.dark-mode .project-card,
-          body.dark-mode .result-card,
-          body.dark-mode .status-box,
-          body.dark-mode .modal-box,
-          body.dark-mode .side-drawer {
-            background: #0f2d18 !important;
-            color: #e8f5e9 !important;
-            border-color: #2e7d32 !important;
-          }
-          body.dark-mode .item-btn,
-          body.dark-mode .mode-btn,
-          body.dark-mode .season-btn,
-          body.dark-mode .plant-btn,
-          body.dark-mode .sym-item,
-          body.dark-mode .place-btn,
-          body.dark-mode .opt-btn,
-          body.dark-mode .cat-btn,
-          body.dark-mode .num-link,
-          body.dark-mode .info,
-          body.dark-mode .info-box,
-          body.dark-mode .r-block,
-          body.dark-mode .p-block,
-          body.dark-mode .sec-box,
-          body.dark-mode .sci-card-mod,
-          body.dark-mode .faq-a,
-          body.dark-mode .search-box,
-          body.dark-mode input,
-          body.dark-mode .guide-steps li {
-            background: #143b20 !important;
-            color: #e8f5e9 !important;
-            border-color: #2e7d32 !important;
-          }
-          body.dark-mode h1,
-          body.dark-mode h2,
-          body.dark-mode h3,
-          body.dark-mode h4,
-          body.dark-mode .step-title,
-          body.dark-mode .selector-title,
-          body.dark-mode .cats-title,
-          body.dark-mode .faq-q,
-          body.dark-mode .sec-title,
-          body.dark-mode .phase-title,
-          body.dark-mode .drawer-title {
-            color: #a5d6a7 !important;
-          }
-          body.dark-mode p,
-          body.dark-mode span,
-          body.dark-mode li,
-          body.dark-mode td,
-          body.dark-mode label {
-            color: #e8f5e9 !important;
-          }
-          body.dark-mode .opt-btn.active,
-          body.dark-mode .opt-btn.selected,
-          body.dark-mode .item-btn.active,
-          body.dark-mode .mode-btn.active,
-          body.dark-mode .season-btn.active,
-          body.dark-mode .plant-btn.active,
-          body.dark-mode .sym-item.active,
-          body.dark-mode .place-btn.active,
-          body.dark-mode .cat-btn.active {
-            background: linear-gradient(135deg, #2e7d32, #43a047) !important;
-            color: #ffffff !important;
-            border-color: #81c784 !important;
-          }
-          body.dark-mode .care-table td {
-            background: #10321b !important;
-            border-color: #2e7d32 !important;
-          }
-          body.dark-mode #accountInfo {
-            background: #143b20 !important;
-            color: #e8f5e9 !important;
-          }
-        `;
-        document.head.appendChild(styleEl);
-      }
+      document.documentElement.classList.add("dark-mode");
+      if (document.body) document.body.classList.add("dark-mode");
     } else {
-      document.body.classList.remove("dark-mode");
-      if (styleEl) styleEl.remove();
+      document.documentElement.classList.remove("dark-mode");
+      if (document.body) document.body.classList.remove("dark-mode");
+    }
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (themeBtn) {
+      themeBtn.textContent = isDark ? "☀️ نهاري" : "🌙 ليلي";
     }
   }
 
-  // تشغيل الفحص فور تحميل الصفحة وعند الضغط على زر الوضع الليلي
-  document.addEventListener("DOMContentLoaded", syncDarkTheme);
+  // تطبيق فوري قبل اكتمال التحميل لمنع أي وميض أبيض
+  applyThemeNow();
+  document.addEventListener("DOMContentLoaded", applyThemeNow);
+
+  // الاستماع لأي ضغطة على زر الوضع الليلي وتحديث فوري
   document.addEventListener("click", (e) => {
     if (e.target && e.target.id === "themeBtn") {
-      setTimeout(syncDarkTheme, 20);
+      setTimeout(applyThemeNow, 10);
     }
+  });
+
+  // مزامنة فورية إذا تغير الوضع في أي تبويب أو صفحة أخرى
+  window.addEventListener("storage", (e) => {
+    if (e.key === "ECOLIFE_DARK_MODE") applyThemeNow();
   });
 })();
