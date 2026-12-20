@@ -333,10 +333,9 @@
       card.style.display = "block";
       banner.scrollIntoView({ behavior: "smooth" });
       // تسجيل النقاط وتوفير الكربون العلمي الدقيق والثابت لكل مخلف + 2 نقطة خضراء
-      const exactUpcycleCo2 = waste.co2 || 0.1850;
-      if (typeof completeEcoAction === "function") {
-        completeEcoAction("UPCYCLE", exactUpcycleCo2, 2);
-      }
+        const exactUpcycleCo2 = waste.co2 || 0.1850;
+        EcoSystem.recordSectionActivity("UPCYCLE", exactUpcycleCo2, "ورشة التدوير الإبداعي");
+
     }
 
     // التهيئة عند فتح الصفحة + التحديد التلقائي للبلاستيك عند القدوم من فاحص البلاستيك

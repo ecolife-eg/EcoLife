@@ -30,16 +30,25 @@
     </form>
     <div class="links"><a href="index.html">العودة لتسجيل الدخول</a></div>
   </div>
-  <script src="ecolife-core.js"></script>
   <script>
     document.getElementById("forgotForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      const res = EcoCore.resetPassword(
-        document.getElementById("email").value,
-        document.getElementById("newPassword").value
-      );
-      alert(res.msg);
-      if (res.ok) window.location.replace("index.html");
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const newPass = document.getElementById("newPassword").value.trim();
+
+      const users = JSON.parse(localStorage.getItem("ECOLIFE_USERS_DB") || "[]");
+      const idx = users.findIndex(u => u.email === email);
+
+      if (idx === -1) {
+        alert("❌ هذا البريد الإلكتروني غير مسجل!");
+        return;
+      }
+
+      users[idx].password = newPass;
+      localStorage.setItem("ECOLIFE_USERS_DB", JSON.stringify(users));
+
+      alert("✅ تم تغيير كلمة المرور بنجاح! سجل دخولك الآن.");
+      window.location.replace("index.html");
     });
   </script>
 </body>

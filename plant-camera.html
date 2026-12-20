@@ -113,6 +113,7 @@
             <div class="info-box"><h4>🛡️ نصيحة الوقاية:</h4><p>${res.prevent}</p></div>
             <button type="button" class="btn-again" onclick="location.reload()">🔄 فحص صورة أخرى</button>
           `;
+          EcoSystem.recordSectionActivity("DOCTOR", 0.0450, "طبيب النبات بالكاميرا");
         } catch (err) {
           scanLine.style.display = "none";
           const res = DB.healthy;
@@ -145,6 +146,5 @@
     });
   </script>
   <script src="eco-tracker.js"></script>
-  <script src="ecolife-core.js"></script>
 </body>
 </html>

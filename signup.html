@@ -9,14 +9,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { min-height: 100vh; background: linear-gradient(135deg, #1b5e20, #4caf50); display: flex; align-items: center; justify-content: center; padding: 20px; }
     .card { background: #fff; width: 100%; max-width: 420px; border-radius: 24px; padding: 30px 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
-    h1 { color: #1b5e20; text-align: center; font-size: 24px; margin-bottom: 6px; }
-    p.sub { color: #555; text-align: center; font-size: 14px; margin-bottom: 20px; }
+    h1 { color: #1b5e20; text-align: center; font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+    p.sub { color: #555; text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 20px; }
     .group { margin-bottom: 14px; }
-    label { display: block; font-weight: 700; color: #1b5e20; margin-bottom: 5px; font-size: 14px; }
+    label { display: block; font-weight: 800; color: #1b5e20; margin-bottom: 5px; font-size: 14px; }
     input { width: 100%; padding: 12px 14px; border: 2px solid #c8e6c9; border-radius: 12px; font-size: 15px; outline: none; }
     button { width: 100%; padding: 13px; background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 8px; }
-    .links { text-align: center; margin-top: 16px; font-size: 14px; }
-    .links a { color: #1b5e20; font-weight: 700; text-decoration: none; }
+    .links { text-align: center; margin-top: 16px; font-size: 14px; font-weight: 700; }
+    .links a { color: #1b5e20; font-weight: 800; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -24,38 +24,52 @@
     <h1>🌱 إنشاء حساب في EcoLife</h1>
     <p class="sub">أنشئ حسابك الشخصي ثم سجل الدخول</p>
     <form id="signupForm">
-      <div class="group"><label>الاسم الكامل</label><input type="text" id="name" required></div>
-      <div class="group"><label>البريد الإلكتروني</label><input type="email" id="email" required></div>
-      <div class="group"><label>كلمة المرور</label><input type="password" id="password" required></div>
-      <button type="submit">إنشاء الحساب</button>
+      <div class="group"><label>الاسم الكامل</label><input type="text" id="name" placeholder="اكتب اسمك هنا" required></div>
+      <div class="group"><label>البريد الإلكتروني</label><input type="email" id="email" placeholder="example@gmail.com" required></div>
+      <div class="group"><label>رقم الهاتف</label><input type="tel" id="phone" placeholder="01xxxxxxxxx" required></div>
+      <div class="group"><label>كلمة المرور</label><input type="password" id="password" placeholder="••••••••" required></div>
+      <button type="submit">حفظ وإنشاء الحساب</button>
     </form>
     <div class="links">لديك حساب بالفعل؟ <a href="index.html">تسجيل الدخول</a></div>
   </div>
 
   <script>
-    document.getElementById("signupForm").addEventListener("submit", function(e) {
+    document.getElementById("signupForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const name = document.getElementById("name").value.trim();
       const email = document.getElementById("email").value.trim().toLowerCase();
+      const phone = document.getElementById("phone").value.trim();
       const password = document.getElementById("password").value.trim();
-
-      let deviceId = localStorage.getItem("ECOLIFE_DEVICE_ID");
-      if (!deviceId) {
-        deviceId = "DEV_" + Math.random().toString(36).substring(2, 12);
-        localStorage.setItem("ECOLIFE_DEVICE_ID", deviceId);
-      }
 
       const users = JSON.parse(localStorage.getItem("ECOLIFE_USERS_DB") || "[]");
       if (users.some(u => u.email === email)) {
-        alert("هذا البريد الإلكتروني مسجل من قبل! سجل الدخول به مباشرة.");
+        alert("⚠️ هذا البريد الإلكتروني مسجل من قبل! سجل الدخول به مباشرة.");
         window.location.replace("index.html");
         return;
       }
 
-      users.push({ name, email, password, deviceId });
+      // حفظ الحساب في قاعدة البيانات المحلية وتصفير رصيده الابتدائي
+      users.push({ name, email, phone, password });
       localStorage.setItem("ECOLIFE_USERS_DB", JSON.stringify(users));
 
-      alert("تم إنشاء الحساب بنجاح! سجل دخولك الآن.");
+      const prefix = `ECO_${email}_`;
+      localStorage.setItem(prefix + "POINTS", "0");
+      localStorage.setItem(prefix + "CO2_TIMER", Date.now().toString());
+      ["DOCTOR", "GUIDE", "PLASTIC", "FOOD", "UPCYCLE", "WATER"].forEach(m => {
+        localStorage.setItem(prefix + "CNT_" + m, "0");
+        localStorage.setItem(prefix + "CO2_" + m, "0");
+      });
+
+      // محاولة الحفظ في سيرفر البايثون أيضاً إن كان يعمل
+      try {
+        await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, phone })
+        });
+      } catch (err) {}
+
+      alert("✅ تم حفظ بيانات حسابك بنجاح! سجل دخولك الآن بالبريد الإلكتروني وكلمة المرور.");
       window.location.replace("index.html");
     });
   </script>

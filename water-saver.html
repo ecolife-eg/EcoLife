@@ -32,7 +32,7 @@
     .highlight-box { background: #e8f5e9; border-right: 6px solid #2e7d32; font-weight: 900; color: #1b5e20; }
   </style>
 </head>
-<>
+<body>
 
   <nav class="navbar">
     <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
@@ -175,23 +175,7 @@
       if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
         localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
       }
-      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
-      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
-
-      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
-      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + item.co2).toFixed(4));
-
-      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_WATER") || "0", 10);
-      localStorage.setItem("ECOLIFE_CNT_WATER", oldCnt + 1);
-
-      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_WATER") || "0");
-      localStorage.setItem("ECOLIFE_CO2_WATER", (oldModCo2 + item.co2).toFixed(4));
-
-      const toast = document.createElement("div");
-      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) وأنقذت ${item.liters} ماء + ${item.co2.toFixed(4)} كجم CO₂`;
-      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 3500);
+  EcoSystem.recordSectionActivity("WATER", item.co2, "مستشار ترشيد المياه");
     }
   </script>
 <script src="eco-tracker.js"></script>

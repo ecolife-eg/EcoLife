@@ -41,7 +41,7 @@
     .care-table td { padding: 10px; border-bottom: 1px solid #d5e8d7; font-size: 13.5px; font-weight: 700; }
   </style>
 </head>
-<>
+<body>
 
   <nav class="navbar">
     <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
@@ -240,28 +240,8 @@
       card.style.display = "block";
       card.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-      // تسجيل النقاط وتوفير الكربون بدقة علمية متغيرة حسب بيئة المكان
       const exactGuideCo2 = selectedPlace.co2 || 0.0625;
-      if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
-        localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
-      }
-      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
-      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
-
-      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
-      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + exactGuideCo2).toFixed(4));
-
-      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_GUIDE") || "0", 10);
-      localStorage.setItem("ECOLIFE_CNT_GUIDE", oldCnt + 1);
-
-      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_GUIDE") || "0");
-      localStorage.setItem("ECOLIFE_CO2_GUIDE", (oldModCo2 + exactGuideCo2).toFixed(4));
-
-      const toast = document.createElement("div");
-      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) ووفّرت ${exactGuideCo2.toFixed(4)} كجم من انبعاثات CO₂`;
-      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 3500);
+      EcoSystem.recordSectionActivity("GUIDE", exactGuideCo2, "مرشد الزراعة");
     };
   </script>
 <script src="eco-tracker.js"></script>

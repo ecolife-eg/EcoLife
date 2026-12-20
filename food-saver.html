@@ -48,7 +48,7 @@
     .p-block p { font-size: 14.5px; line-height: 2.05; font-weight: 600; white-space: pre-line; }
   </style>
 </head>
-<>
+<body>
 
   <nav class="navbar">
     <a href="home.html" class="btn-home">⬅️ الرئيسية</a>
@@ -240,26 +240,9 @@ resultsArea.innerHTML = html;
       if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
         localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
       }
-      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
-      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
-
-      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
-      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + exactFoodCo2).toFixed(4));
-
-      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_FOOD") || "0", 10);
-      localStorage.setItem("ECOLIFE_CNT_FOOD", oldCnt + 1);
-
-      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_FOOD") || "0");
-      localStorage.setItem("ECOLIFE_CO2_FOOD", (oldModCo2 + exactFoodCo2).toFixed(4));
-
-      const toast = document.createElement("div");
-      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) ووفّرت ${exactFoodCo2.toFixed(4)} كجم من انبعاثات CO₂`;
-      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 3500);
-    });
+    EcoSystem.recordSectionActivity("FOOD", exactFoodCo2, "منقذ الطعام");
+  });
   </script>
-<script src="ecolife-core.js"></script>
 <script src="eco-tracker.js"></script>
 </body>
 </html>

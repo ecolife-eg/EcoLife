@@ -47,7 +47,7 @@
     .r-block p { font-size: 14.5px; line-height: 1.9; font-weight: 600; white-space: pre-line; }
   </style>
 </head>
-<>
+<body>
 
   <nav class="navbar">
     <a href="plant-doctor-choice.html" class="btn-back">⬅️ رجوع</a>
@@ -224,7 +224,6 @@
       });
       symptomsContainer.appendChild(btn);
     });
-
     document.getElementById("btnAnalyze").addEventListener("click", function() {
       const alertBox = document.getElementById("alertMsg");
       if (!currentSeason) { alertBox.textContent = "⚠️ الخطوة 1 ناقصة: اختر الفصل المناخي أولاً!"; alertBox.style.display = "block"; return; }
@@ -248,29 +247,9 @@
       reportBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       const exactDocCo2 = disease.co2 || 0.0450;
-      if (!localStorage.getItem("ECOLIFE_CO2_START_TIME")) {
-        localStorage.setItem("ECOLIFE_CO2_START_TIME", Date.now().toString());
-      }
-      const oldPts = parseInt(localStorage.getItem("ECOLIFE_POINTS") || "0", 10);
-      localStorage.setItem("ECOLIFE_POINTS", oldPts + 1);
-
-      const oldCo2 = parseFloat(localStorage.getItem("ECOLIFE_REAL_CO2") || "0");
-      localStorage.setItem("ECOLIFE_REAL_CO2", (oldCo2 + exactDocCo2).toFixed(4));
-
-      const oldCnt = parseInt(localStorage.getItem("ECOLIFE_CNT_DOCTOR") || "0", 10);
-      localStorage.setItem("ECOLIFE_CNT_DOCTOR", oldCnt + 1);
-
-      const oldModCo2 = parseFloat(localStorage.getItem("ECOLIFE_CO2_DOCTOR") || "0");
-      localStorage.setItem("ECOLIFE_CO2_DOCTOR", (oldModCo2 + exactDocCo2).toFixed(4));
-
-      const toast = document.createElement("div");
-      toast.textContent = `✅ زاد رصيد نقاطك الخضراء (+1 نقطة) ووفّرت ${exactDocCo2.toFixed(4)} كجم من انبعاثات CO₂`;
-      toast.style.cssText = "position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; padding:13px 22px; border-radius:30px; font-weight:800; font-size:13.5px; border:2px solid #81c784; z-index:99999; box-shadow:0 8px 25px rgba(0,0,0,0.35); text-align:center;";
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 3500);
+      EcoSystem.recordSectionActivity("DOCTOR", exactDocCo2, "طبيب النبات الذكي");
     });
   </script>
-<script src="eco-tracker.js"></script>
-
+  <script src="eco-tracker.js"></script>
 </body>
 </html>

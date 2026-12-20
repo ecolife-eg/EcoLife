@@ -7,156 +7,83 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body {
-      min-height: 100vh;
-      background: linear-gradient(135deg, #1b5e20, #4caf50);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 420px;
-      border-radius: 24px;
-      padding: 32px 24px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-    }
-    h1 { color: #1b5e20; text-align: center; font-size: 26px; margin-bottom: 6px; }
-    p.sub { color: #555; text-align: center; font-size: 14px; margin-bottom: 20px; }
-    .error-msg {
-      display: none;
-      background: #ffebee;
-      color: #c62828;
-      border: 1.5px solid #ef5350;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .group { margin-bottom: 15px; }
-    label { display: block; font-weight: 700; color: #1b5e20; margin-bottom: 5px; font-size: 14px; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid #c8e6c9;
-      border-radius: 12px;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
+    body { min-height: 100vh; background: linear-gradient(135deg, #1b5e20, #4caf50); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 24px; padding: 30px 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+    h1 { color: #1b5e20; text-align: center; font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    p.sub { color: #555; text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 20px; }
+    .group { margin-bottom: 14px; }
+    label { display: block; font-weight: 800; color: #1b5e20; margin-bottom: 5px; font-size: 14px; }
+    input { width: 100%; padding: 12px 14px; border: 2px solid #c8e6c9; border-radius: 12px; font-size: 15px; outline: none; }
     input:focus { border-color: #2e7d32; }
-    button {
-      width: 100%;
-      padding: 13px;
-      background: linear-gradient(135deg, #1b5e20, #2e7d32);
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 8px;
-    }
+    button { width: 100%; padding: 13px; background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 8px; }
     button:hover { opacity: 0.95; }
-    .links { text-align: center; margin-top: 18px; font-size: 14px; line-height: 2; }
-    .links a { color: #1b5e20; font-weight: 700; text-decoration: none; }
+    .links { text-align: center; margin-top: 16px; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; gap: 8px; }
+    .links a { color: #1b5e20; font-weight: 800; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .err-msg { display: none; background: #ffebee; color: #c62828; border: 1.5px solid #ef9a9a; padding: 10px; border-radius: 10px; font-size: 13.5px; font-weight: 800; text-align: center; margin-bottom: 12px; }
   </style>
-  <script>
-    // الدخول التلقائي الفوري إذا كان المستخدم مسجلاً بالفعل ولم يضغط تسجيل خروج
-    if (localStorage.getItem("ECOLIFE_CURRENT_USER")) {
-      window.location.replace("home.html");
-    }
-  </script>
 </head>
 <body>
   <div class="card">
-    <h1>🌍 منصة EcoLife</h1>
-    <p class="sub">سجّل دخولك لمتابعة رحلتك البيئية</p>
-
-    <div id="errorBox" class="error-msg"></div>
-
-    <form id="loginForm" autocomplete="off">
-      <div class="group">
-        <label>البريد الإلكتروني</label>
-        <input type="email" id="email" placeholder="أدخل بريدك الإلكتروني" autocomplete="off" required>
-      </div>
-      <div class="group">
-        <label>كلمة المرور</label>
-        <input type="password" id="password" placeholder="••••••••" autocomplete="new-password" required>
-      </div>
-      <button type="submit">تسجيل الدخول</button>
+    <h1>🌿 تسجيل الدخول إلى EcoLife</h1>
+    <p class="sub">أدخل بيانات حسابك المسجل للمتابعة</p>
+    <div class="err-msg" id="errMsg"></div>
+    <form id="loginForm">
+      <div class="group"><label>البريد الإلكتروني</label><input type="email" id="email" placeholder="example@gmail.com" required></div>
+      <div class="group"><label>كلمة المرور</label><input type="password" id="password" placeholder="••••••••" required></div>
+      <button type="submit">دخول إلى المنصة</button>
     </form>
-
     <div class="links">
-      <a href="forgot.html">نسيت كلمة المرور؟</a><br>
-      ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a>
+      <div>ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a></div>
+      <div><a href="forgot.html">نسيت كلمة المرور؟</a></div>
     </div>
   </div>
 
   <script>
-    // بصمة المتصفح لمنع دخول شخصين بنفس الحساب
-    let deviceId = localStorage.getItem("ECOLIFE_DEVICE_ID");
-    if (!deviceId) {
-      deviceId = "DEV_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now();
-      localStorage.setItem("ECOLIFE_DEVICE_ID", deviceId);
-    }
-
-    // تفريغ الخانات عند فتح الصفحة للزوار الجدد
-    window.addEventListener("load", () => {
-      document.getElementById("email").value = "";
-      document.getElementById("password").value = "";
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", function(e) {
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-      const errorBox = document.getElementById("errorBox");
-      errorBox.style.display = "none";
-
       const email = document.getElementById("email").value.trim().toLowerCase();
       const password = document.getElementById("password").value.trim();
+      const errBox = document.getElementById("errMsg");
+      errBox.style.display = "none";
+
+      // 1. الفحص في قاعدة البيانات المحلية المسجلة
       const users = JSON.parse(localStorage.getItem("ECOLIFE_USERS_DB") || "[]");
+      const matchedUser = users.find(u => u.email === email && u.password === password);
 
-      const user = users.find(
-        u => String(u.email).trim().toLowerCase() === email && String(u.password).trim() === password
-      );
-
-      // إذا كانت البيانات غير صحيحة أو الحساب غير مسجل
-      if (!user) {
-        errorBox.textContent = "⚠️ البريد الإلكتروني أو كلمة المرور غير صحيحة! سيتم تحويلك لإنشاء حساب جديد...";
-        errorBox.style.display = "block";
-        setTimeout(() => {
-          window.location.href = "signup.html";
-        }, 1500);
+      if (matchedUser) {
+        localStorage.setItem("ECOLIFE_SESSION", JSON.stringify({
+          name: matchedUser.name,
+          email: matchedUser.email,
+          phone: matchedUser.phone || "غير مسجل"
+        }));
+        window.location.replace("home.html");
         return;
       }
 
-      // منع دخول شخص آخر بنفس الحساب
-      if (user.deviceId && user.deviceId !== deviceId) {
-        errorBox.textContent = "⚠️ هذا الحساب مسجل لمستخدم آخر ولا يمكن الدخول به! يرجى إنشاء حساب خاص بك.";
-        errorBox.style.display = "block";
-        return;
-      }
+      // 2. الفحص عبر سيرفر البايثون إن كان يعمل
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.success && data.user) {
+          localStorage.setItem("ECOLIFE_SESSION", JSON.stringify({
+            name: email.split("@")[0],
+            email: data.user.email,
+            phone: data.user.phone || "غير مسجل"
+          }));
+          window.location.replace("home.html");
+          return;
+        }
+      } catch (err) {}
 
-      // حفظ الجلسة للدخول التلقائي مستقبلاً والانتقال للصفحة الرئيسية
-      localStorage.setItem("ECOLIFE_CURRENT_USER", JSON.stringify(user));
-      localStorage.setItem("ECOLIFE_USER_EMAIL", user.email);
-      localStorage.setItem("ECOLIFE_USER_NAME", user.name);
-      window.location.replace("home.html");
+      // رفض الدخول إذا كان الحساب مزيفاً أو غير مسجل
+      errBox.textContent = "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب غير مسجل!";
+      errBox.style.display = "block";
     });
   </script>
-  <script>
-document.addEventListener("submit", function(e) {
-  const emailField = e.target.querySelector("input[type='email'], input[name*='email'], #email");
-  if (emailField && emailField.value) {
-    localStorage.setItem("ECOLIFE_USER", emailField.value.trim().toLowerCase());
-  }
-});
-</script>
-</body>
-
 </body>
 </html>
